@@ -54,7 +54,7 @@ const NEXT = [
   "Notifikasi dorong ke ponsel saat pesanan siap atau driver tiba.",
   "Akun wali murid untuk memantau saldo dan riwayat jajan anak, dengan batas belanja harian.",
   "Rating booth dan laporan masalah pesanan (salah menu, terlambat).",
-  "Sinkronisasi lintas perangkat lewat server. Di versi ini web dan ponsel memakai salinan data masing-masing dari seed yang sama.",
+  "Sinkronisasi lintas perangkat lewat server. Di versi ini web dan ponsel memakai salinan data masing-masing dari seed yang sama; di ponsel, sisi booth dan persetujuan isi ulang berjalan otomatis beberapa detik kemudian supaya alurnya terlihat utuh.",
 ];
 
 export default function GuidePage() {
