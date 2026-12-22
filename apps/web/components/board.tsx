@@ -406,14 +406,14 @@ function OrderCard({
               size={compact ? "sm" : "lg"}
               variant={action === "hand_to_buyer" ? "go" : "primary"}
               disabled={busy}
-              className="flex-1"
+              className={cx("min-w-0 flex-1", compact && "px-2")}
               onClick={(e) => {
                 e.stopPropagation();
                 onRun(action);
               }}
             >
               {action === "hand_to_buyer" ? <CircleCheck size={17} aria-hidden /> : null}
-              {action === "hand_to_buyer" ? `Serahkan · ${o.pickupCode}` : ORDER_RULES[action].label}
+              {action === "hand_to_buyer" ? (compact ? "Serahkan" : `Serahkan · ${o.pickupCode}`) : ORDER_RULES[action].label}
             </Button>
           ) : null}
         </div>
