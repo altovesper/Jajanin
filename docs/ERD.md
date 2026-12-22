@@ -1,6 +1,8 @@
 # Jajanin: model data (ERD)
 
-Postgres. Konvensi: kunci UUID v7, buku besar tambah-saja (saldo selalu turunan), status lewat enum dan tabel event, Row-Level Security per organisasi. Dirancang multi-sekolah (`school_id`) walau demo memakai satu sekolah. Tabel bertanda *(fase 2)* untuk peran orang tua dari hasil riset.
+Postgres. Konvensi: kunci UUID v7, buku besar tambah-saja (saldo selalu turunan), status lewat enum dan tabel event, Row-Level Security per organisasi. Dirancang multi-sekolah (`school_id`) walau demo memakai satu sekolah. Tabel bertanda *(fase 2)* untuk peran orang tua dari hasil riset; `guardian_links` belum dibuat di skema.
+
+Skema Drizzle: `packages/db/src/schema.ts`; RLS, pemicu, dan tampilan: `packages/db/migrations/0001_rls_and_ledger_guards.sql`.
 
 ## 1. Diagram
 
@@ -65,6 +67,9 @@ erDiagram
         uuid school_id FK
         text name
         enum kind "food, drink"
+        text icon "ikon Lucide, sama di web dan mobile"
+        text tagline
+        text location
         text photo_url
         time opens_at
         time closes_at
@@ -177,12 +182,12 @@ erDiagram
     wallets {
         uuid id PK
         uuid school_id FK
-        enum owner_type "user, booth, school_escrow, school_revenue"
+        enum owner_type "user, booth, school_escrow, school_cash"
         uuid owner_id
     }
     ledger_transactions {
         uuid id PK
-        enum kind "topup, order_hold, order_settle, order_refund, commission, reversal"
+        enum kind "topup, order_hold, order_settle, order_refund, reversal"
         text ref_type
         uuid ref_id
         uuid created_by FK
@@ -251,17 +256,22 @@ Status `created` tidak disimpan: pesanan baru ada setelah koin berhasil ditahan,
 |---|---|
 | Saldo tidak pernah diedit | Saldo = `sum(amount_coins)` per `wallet_id`, tampilan `wallet_balances`. Tidak ada kolom saldo |
 | Setiap transaksi seimbang | Pemicu: `sum(amount_coins) = 0` per `transaction_id` (double-entry) |
-| Koin ditahan | Bayar: pembeli -X, `school_escrow` +X. Selesai: escrow -X, booth +(X - komisi), driver +komisi. Batal: escrow -X, pembeli +X |
-| Saldo tidak negatif | Diperiksa dalam transaksi basis data sebelum menulis entri pembeli |
+| Koin ditahan | Bayar: pembeli -X, `school_escrow` +X (X = subtotal + ongkir). Selesai: escrow -X, booth +subtotal, driver +ongkir. Batal: escrow -X, pembeli +X |
+| Isi ulang | `school_cash` -N, pembeli +N. Saldo kas sekolah negatif = jumlah koin yang beredar, dan jumlah semua dompet selalu 0 |
+| Ongkir = komisi driver | maks(2 koin, 10% subtotal dibulatkan ke atas), dibayar pembeli, dicairkan ke driver saat Selesai |
+| Saldo tidak negatif | Pemicu tertunda yang sama memeriksa dompet pengguna dan booth tidak di bawah nol |
+| Status tidak melompat | Pemicu `orders_transition` mencerminkan mesin status di `packages/domain` |
+| Riwayat tambah-saja | `ledger_entries`, `ledger_transactions`, `order_events`, `audit_logs` tidak bisa di-UPDATE atau DELETE, bahkan oleh admin |
 | Satu pesanan satu booth | `orders.booth_id` wajib; keranjang lintas booth jadi beberapa `orders` di satu `checkout` |
 | Kapasitas slot | Hitung pesanan aktif per (`booth_id`, `break_slot_id`, `service_date`) dengan kunci baris di `booth_slot_capacities` |
 | Harga terkunci | `order_items.price_snapshot` dan `name_snapshot` |
 | Satu antar per pesanan | `deliveries.order_id` unik |
 | Isolasi sekolah | RLS: `school_id = current_setting('app.school_id')` pada semua tabel bersekolah |
+| Isolasi dalam sekolah | RLS tambahan: pembeli hanya melihat dompet dan pesanannya, staf booth hanya booth-nya, driver hanya tugas yang menunggu driver dan yang ia bawa, admin semuanya |
 
 ## 4. Tampilan turunan
 
 - `wallet_balances(wallet_id, balance_coins)`
 - `booth_daily_sales(booth_id, service_date, orders, gross_coins)`
-- `slot_load(booth_id, break_slot_id, service_date, active_orders, max_orders)` untuk indikator "hampir penuh"
+- `slot_load_on(date)` (fungsi `SECURITY DEFINER`): `booth_id, break_slot_id, active_orders, max_orders` untuk indikator "hampir penuh". Pembeli butuh beban semua booth tanpa boleh melihat pesanan orang lain, jadi yang keluar hanya hitungan
 - `student_daily_spend(student_id, date, spent_coins)` untuk batas harian orang tua *(fase 2)*

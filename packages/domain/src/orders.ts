@@ -173,7 +173,7 @@ export function pickupCode(seed: string): string {
   let out = "";
   for (let i = 0; i < 4; i++) {
     out += CODE_ALPHABET[h % CODE_ALPHABET.length];
-    h = Math.floor(h / CODE_ALPHABET.length) ^ hash(`${seed}:${i}`);
+    h = (Math.floor(h / CODE_ALPHABET.length) ^ hash(`${seed}:${i}`)) >>> 0;
   }
   return out;
 }
