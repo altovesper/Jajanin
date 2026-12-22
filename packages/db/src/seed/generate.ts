@@ -14,6 +14,7 @@ import {
 import type { InferInsertModel, Table } from "drizzle-orm";
 import type * as s from "../schema";
 import { ADMIN, BOOTHS, BREAK_SLOTS, CLASSES, DELIVERY_POINTS, DEMO_SCHOOL, FIRST_NAMES, LAST_NAMES, OTHER_SCHOOL, TEACHERS } from "./catalog";
+import { BOOTH_PHOTO, menuPhoto, photoUrl } from "./photos";
 
 // Deterministic demo data: the same rows on every run, so screenshots and
 // numbers on web and mobile always agree. The clock is fixed at
@@ -188,6 +189,7 @@ export function generateSeed(): SeedRows {
       kind: b.kind,
       icon: b.icon,
       tagline: b.tagline,
+      photoUrl: photoUrl(BOOTH_PHOTO[b.slug]),
       location: b.location,
       opensAt: b.kind === "drink" ? "06:30" : "07:00",
       closesAt: "13:30",
@@ -207,6 +209,7 @@ export function generateSeed(): SeedRows {
         name,
         description,
         priceCoins: Number(price),
+        photoUrl: photoUrl(menuPhoto(name)),
         allergens: (allergens ?? "").split(",").filter(Boolean),
         tags: tagList,
         dailyStock: tagList.includes("best seller") ? 60 : null,

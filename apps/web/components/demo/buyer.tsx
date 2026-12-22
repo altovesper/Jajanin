@@ -15,7 +15,7 @@ import {
 } from "@jajanin/domain";
 import { Footprints, MapPin, Minus, Plus, ShoppingBag, Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
-import { BoothMark, Button, StatusTag, cx } from "@/components/ui";
+import { Button, MenuArt, StatusTag, cx } from "@/components/ui";
 import { type DemoMessage, useDemoBus } from "@/lib/bus";
 import { DEMO_DAY, NOW_MINUTES, demoAt, wibTime } from "@/lib/clock";
 import { useData, useMutation, useQuery } from "@/lib/data";
@@ -127,7 +127,7 @@ export function BuyerPane({ session, onPlaced }: { session: Session; onPlaced: (
                     aria-pressed={b.id === boothId}
                     className={cx("flex w-[64px] shrink-0 flex-col items-center gap-1 text-center", full && "opacity-55")}
                   >
-                    <BoothMark icon={b.icon} kind={b.kind} size={46} className={b.id === boothId ? "shadow-hard-sm !bg-sun" : ""} />
+                    <MenuArt photoUrl={b.photoUrl} icon={b.icon} kind={b.kind} size={46} className={b.id === boothId ? "shadow-hard-sm outline-3 outline-sun" : ""} />
                     <span className="line-clamp-2 text-[10.5px] leading-3 font-semibold">{b.name}</span>
                   </button>
                 );
@@ -147,7 +147,8 @@ export function BuyerPane({ session, onPlaced }: { session: Session; onPlaced: (
                   .map((m) => {
                     const q = cart[m.id] ?? 0;
                     return (
-                      <li key={m.id} className={cx("flex items-center gap-2 py-2", !m.isAvailable && "opacity-50")}>
+                      <li key={m.id} className={cx("flex items-center gap-2.5 py-2", !m.isAvailable && "opacity-50")}>
+                        <MenuArt photoUrl={m.photoUrl} icon={booth.icon} kind={booth.kind} size={44} />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-[13px] font-semibold">{m.name}</p>
                           <p className="tabular text-[12px] text-muted">{m.isAvailable ? formatCoins(m.priceCoins) : "Habis hari ini"}</p>

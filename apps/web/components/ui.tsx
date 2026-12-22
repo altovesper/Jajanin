@@ -166,10 +166,17 @@ export function BoothMark({ icon, kind, size = 40, className }: { icon: string; 
 }
 
 /**
- * Menu art: one consistent illustration style for every item, the booth's
- * icon on its colour with a plate ring, instead of mixed stock photos.
+ * Menu art: the dish photo (same files as the phone, /public/menu) with the
+ * ink edge; items without a photo get the booth icon on a plate ring.
  */
-export function MenuArt({ icon, kind, size = 88, className }: { icon: string; kind: "food" | "drink"; size?: number; className?: string }) {
+export function MenuArt({ icon, kind, size = 88, className, photoUrl }: { icon: string; kind: "food" | "drink"; size?: number; className?: string; photoUrl?: string | null }) {
+  if (photoUrl) {
+    return (
+      // Plain img: the files are already sized and compressed.
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={photoUrl} alt="" width={size} height={size} loading="lazy" decoding="async" className={cx("shrink-0 rounded-sm border-2 border-ink object-cover", className)} style={{ width: size, height: size }} />
+    );
+  }
   const Icon = BOOTH_ICONS[icon] ?? Utensils;
   return (
     <span

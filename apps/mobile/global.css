@@ -1,0 +1,66 @@
+@import "tailwindcss";
+@import "uniwind";
+
+@source "./app";
+@source "./src";
+
+/*
+ * Jajanin mobile tokens. Semantic names follow React Native Reusables so its
+ * components drop in; values are copied from apps/web/app/globals.css (ink,
+ * paper, sheet, chili, sun, sky, leaf, brick) so both surfaces match. Change
+ * them in both places. Corners stay near-sharp, borders are 2 px ink, and the
+ * hard offset shadow is drawn by <Raised> in src/components/kit.tsx.
+ */
+@theme {
+  --color-background: #f6f0e4;
+  --color-foreground: #141f38;
+  --color-card: #fffdf8;
+  --color-card-foreground: #141f38;
+  --color-primary: #e4572e;
+  --color-primary-foreground: #141f38;
+  --color-secondary: #ece3d1;
+  --color-secondary-foreground: #141f38;
+  --color-muted: #ece3d1;
+  --color-muted-foreground: #5b6579;
+  --color-accent: #fff1c2;
+  --color-accent-foreground: #141f38;
+  --color-destructive: #cf3b2b;
+  --color-border: #141f38;
+  --color-input: #141f38;
+  --color-ring: #1f8fb0;
+
+  --color-ink: #141f38;
+  --color-ink-soft: #2a3553;
+  --color-faint: #7a8396;
+  --color-line: #d9cfbb;
+  --color-sheet: #fffdf8;
+  --color-paper: #f6f0e4;
+  --color-paper-deep: #ece3d1;
+  --color-chili: #e4572e;
+  --color-chili-deep: #b83d19;
+  --color-chili-soft: #fbe1d6;
+  --color-sun: #ffc000;
+  --color-sun-soft: #fff1c2;
+  --color-sky: #1f8fb0;
+  --color-sky-deep: #156a83;
+  --color-sky-soft: #d8eef4;
+  --color-leaf: #2c9a55;
+  --color-leaf-deep: #1f7a42;
+  --color-leaf-soft: #dcf0e2;
+  --color-brick: #cf3b2b;
+  --color-brick-soft: #f8dcd8;
+
+  --font-body: "HankenGrotesk_400Regular";
+  --font-body-medium: "HankenGrotesk_500Medium";
+  --font-body-semibold: "HankenGrotesk_600SemiBold";
+  --font-body-bold: "HankenGrotesk_700Bold";
+  --font-display: "BricolageGrotesque_700Bold";
+  --font-display-heavy: "BricolageGrotesque_800ExtraBold";
+  --font-mono: "IBMPlexMono_400Regular";
+  --font-mono-medium: "IBMPlexMono_500Medium";
+
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}

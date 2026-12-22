@@ -43,13 +43,17 @@ export interface Viewer {
 const iso = (d: Date | string | undefined | null) => (d instanceof Date ? d.toISOString() : d ? new Date(d).toISOString() : new Date(0).toISOString());
 const hhmm = (v: string) => v.slice(0, 5);
 
-/** UUID v7 without crypto (Hermes has none by default). */
+/**
+ * UUID v7 shape without crypto (Hermes has none by default). Deterministic on
+ * purpose: the phone keeps a log of commands and replays it on start, and the
+ * replay must hand out the same ids the first run did.
+ */
 function idFactory() {
   let n = 0;
   return (at: Date) => {
     n += 1;
     const time = at.getTime().toString(16).padStart(12, "0");
-    const tail = (n * 2654435761 + Math.floor(Math.random() * 1e9)).toString(16).padStart(16, "0").slice(-16);
+    const tail = (Math.imul(n, 2654435761) >>> 0).toString(16).padStart(8, "0") + n.toString(16).padStart(8, "0");
     return `${time.slice(0, 8)}-${time.slice(8, 12)}-7${tail.slice(0, 3)}-8${tail.slice(3, 6)}-${tail.slice(4, 16)}`;
   };
 }
@@ -94,6 +98,7 @@ export class MemoryDb {
           kind: b.kind,
           icon: b.icon,
           tagline: b.tagline,
+          photoUrl: b.photoUrl ?? null,
           location: b.location,
           opensAt: hhmm(b.opensAt),
           closesAt: hhmm(b.closesAt),
@@ -106,6 +111,7 @@ export class MemoryDb {
           boothId: m.boothId,
           name: m.name,
           description: m.description,
+          photoUrl: m.photoUrl ?? null,
           priceCoins: m.priceCoins,
           allergens: m.allergens ?? [],
           tags: m.tags ?? [],
@@ -263,7 +269,7 @@ export class MemoryDb {
     return {
       isDriver: !!profile,
       isOnline: profile?.isOnline ?? false,
-      application: application ? { status: application.status, rejectReason: application.rejectReason ?? null, createdAt: iso(application.createdAt) } : null,
+      application: application ? { status: application.status ?? "submitted", rejectReason: application.rejectReason ?? null, createdAt: iso(application.createdAt) } : null,
       completedCount: this.rows.deliveries.filter((d) => d.driverId === userId && d.status === "delivered").length,
     };
   }
@@ -403,7 +409,7 @@ export class MemoryDb {
     const order = this.rows.orders.find((o) => o.id === orderId);
     if (!order || order.status !== "awaiting_driver") throw new MemoryError("Tugas ini sudah tidak tersedia");
     if (this.rows.deliveries.some((d) => d.orderId === orderId)) throw new MemoryError("Tugas ini sudah diambil driver lain");
-    if (!this.driver(driverId).isOnline) throw new MemoryError("Nyalakan Online dulu untuk mengambil tugas");
+    if (!this.driver(driverId).isOnline) throw new MemoryError("Nyalakan Siap antar dulu untuk mengambil tugas");
     this.rows.deliveries.push({
       id: this.newId(at),
       schoolId: this.schoolId,

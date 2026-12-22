@@ -24,6 +24,9 @@ export const DRIVER_APPLICATION_LABEL: Record<DriverApplicationStatus, string> =
   rejected: "Ditolak",
 };
 
+/** The driver's availability switch, same words on web and phone. */
+export const DRIVER_AVAILABILITY_LABEL = { online: "Siap antar", offline: "Istirahat" } as const;
+
 /** "JJN-7K2Q": what the buyer writes in the QRIS note so the admin can match it. */
 export function topupReference(sequence: number): string {
   const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";

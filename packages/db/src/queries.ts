@@ -30,6 +30,8 @@ export interface BoothInfo {
   kind: "food" | "drink";
   icon: string;
   tagline: string;
+  /** "/menu/soto-ayam.webp", or null to fall back to the icon mark. */
+  photoUrl: string | null;
   location: string;
   opensAt: string;
   closesAt: string;
@@ -41,6 +43,7 @@ export interface MenuInfo {
   boothId: string;
   name: string;
   description: string;
+  photoUrl: string | null;
   priceCoins: number;
   allergens: string[];
   tags: string[];
@@ -182,22 +185,22 @@ export async function loadCatalog(tx: Tx): Promise<Catalog> {
   const points = (await tx.execute<PointInfo & Record<string, unknown>>(sql`SELECT id, name, zone FROM delivery_points WHERE archived_at IS NULL ORDER BY sort_order`)).rows;
   const booths = (
     await tx.execute<{
-      id: string; slug: string; name: string; kind: "food" | "drink"; icon: string; tagline: string; location: string; opens_at: string; closes_at: string; keeper: string;
+      id: string; slug: string; name: string; kind: "food" | "drink"; icon: string; tagline: string; photo_url: string | null; location: string; opens_at: string; closes_at: string; keeper: string;
     }>(sql`
-      SELECT b.id, b.slug, b.name, b.kind, b.icon, b.tagline, b.location, b.opens_at, b.closes_at,
+      SELECT b.id, b.slug, b.name, b.kind, b.icon, b.tagline, b.photo_url, b.location, b.opens_at, b.closes_at,
              coalesce((SELECT u.name FROM booth_members m JOIN users u ON u.id = m.user_id WHERE m.booth_id = b.id ORDER BY m.role LIMIT 1), '') AS keeper
       FROM booths b WHERE b.archived_at IS NULL AND b.status = 'active'
       ORDER BY b.kind, b.name`)
   ).rows.map((r) => ({
-    id: r.id, slug: r.slug, name: r.name, kind: r.kind, icon: r.icon, tagline: r.tagline, location: r.location,
+    id: r.id, slug: r.slug, name: r.name, kind: r.kind, icon: r.icon, tagline: r.tagline, photoUrl: r.photo_url, location: r.location,
     opensAt: hhmm(r.opens_at), closesAt: hhmm(r.closes_at), keeperName: r.keeper,
   }));
   const menu = (
     await tx.execute<{
-      id: string; booth_id: string; name: string; description: string; price_coins: number; allergens: string[]; tags: string[]; is_available: boolean; sort_order: number;
-    }>(sql`SELECT id, booth_id, name, description, price_coins, allergens, tags, is_available, sort_order FROM menu_items WHERE archived_at IS NULL ORDER BY sort_order, id`)
+      id: string; booth_id: string; name: string; description: string; photo_url: string | null; price_coins: number; allergens: string[]; tags: string[]; is_available: boolean; sort_order: number;
+    }>(sql`SELECT id, booth_id, name, description, photo_url, price_coins, allergens, tags, is_available, sort_order FROM menu_items WHERE archived_at IS NULL ORDER BY sort_order, id`)
   ).rows.map((r) => ({
-    id: r.id, boothId: r.booth_id, name: r.name, description: r.description, priceCoins: r.price_coins,
+    id: r.id, boothId: r.booth_id, name: r.name, description: r.description, photoUrl: r.photo_url, priceCoins: r.price_coins,
     allergens: r.allergens, tags: r.tags, isAvailable: r.is_available, sortOrder: r.sort_order,
   }));
   return { school, slots, points, booths, menu };
