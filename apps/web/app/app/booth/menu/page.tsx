@@ -114,7 +114,7 @@ export default function MenuPage() {
                   <tr key={m.id} className={cx("border-b border-ink/10 last:border-0", !m.isAvailable && "bg-paper/60")}>
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-4">
-                        <MenuArt icon={booth.icon} kind={booth.kind} size={56} className={cx(!m.isAvailable && "opacity-45 grayscale")} />
+                        <MenuArt photoUrl={m.photoUrl} icon={booth.icon} kind={booth.kind} size={56} className={cx(!m.isAvailable && "opacity-45 grayscale")} />
                         <div className="min-w-0">
                           <p className="font-semibold">{m.name}</p>
                           <p className="truncate text-[13.5px] text-muted">{m.description}</p>

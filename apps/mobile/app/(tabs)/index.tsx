@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { ChevronRight, Clock, Plus, ShoppingBag } from "lucide-react-native";
 import { Pressable, ScrollView, View } from "react-native";
 import { tap } from "@/components/haptics";
-import { BoothMark, Raised, ScreenHeader, Section, StatusTag, Steps } from "@/components/kit";
+import { BoothMark, FoodPhoto, Raised, ScreenHeader, Section, StatusTag, Steps } from "@/components/kit";
 import { Text } from "@/components/ui/text";
 import { activeOrders, cartGroups, loadFor, openSlot } from "@/data/selectors";
 import { NOW_MINUTES, useStore } from "@/data/store";
@@ -149,7 +149,7 @@ function BoothList({ kind, slotId }: { kind: "food" | "drink"; slotId: string })
             }}
             className={cn("active:bg-accent min-h-[64px] flex-row items-center gap-3 px-3.5 py-2.5", i > 0 && "border-line border-t")}
           >
-            <BoothMark icon={b.icon} kind={b.kind} size={42} />
+            <FoodPhoto url={b.photoUrl} icon={b.icon} kind={b.kind} size={52} />
             <View className="flex-1">
               <Text className="font-body-bold text-[15.5px] leading-5" numberOfLines={1}>
                 {b.name}

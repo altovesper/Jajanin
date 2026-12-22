@@ -21,11 +21,12 @@ import {
 } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import type { ComponentType, ReactNode } from "react";
-import { Pressable, View, type ViewStyle } from "react-native";
+import { Image, Pressable, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { tap } from "@/components/haptics";
 import { Text } from "@/components/ui/text";
+import { PHOTOS } from "@/data/photos";
 import { useStore } from "@/data/store";
 import { cn } from "@/lib/utils";
 import { TONE, color } from "@/theme";
@@ -210,4 +211,15 @@ export function ToastHost({ bottom }: { bottom: number }) {
 export function useClose() {
   const router = useRouter();
   return () => (router.canGoBack() ? router.back() : router.replace("/"));
+}
+
+/** Menu or booth photo with the ink edge; falls back to the booth mark. */
+export function FoodPhoto({ url, icon, kind, size, dim, radius = 4 }: { url: string | null; icon: string; kind: "food" | "drink"; size: number; dim?: boolean; radius?: number }) {
+  const src = url ? PHOTOS[url] : undefined;
+  if (!src) return <BoothMark icon={icon} kind={kind} size={size} />;
+  return (
+    <View className="border-ink overflow-hidden border-2" style={{ width: size, height: size, borderRadius: radius, opacity: dim ? 0.5 : 1 }}>
+      <Image source={src} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
+    </View>
+  );
 }

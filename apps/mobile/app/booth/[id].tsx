@@ -1,11 +1,12 @@
 import { formatCoins, slotState } from "@jajanin/domain";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ChevronLeft, ChevronRight, MapPin, Minus, Plus, ShoppingBag } from "lucide-react-native";
-import { Pressable, ScrollView, View } from "react-native";
+import { Image, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { tap } from "@/components/haptics";
-import { BOOTH_ICONS, BoothMark, Raised, useClose } from "@/components/kit";
+import { BoothMark, FoodPhoto, Raised, useClose } from "@/components/kit";
 import { Text } from "@/components/ui/text";
+import { PHOTOS, coverUrl } from "@/data/photos";
 import { cartGroups, loadFor } from "@/data/selectors";
 import { NOW_MINUTES, useStore } from "@/data/store";
 import { cn } from "@/lib/utils";
@@ -22,30 +23,36 @@ export default function BoothScreen() {
   const booth = catalog.booths.find((b) => b.id === id);
   if (!booth) return null;
   const menu = catalog.menu.filter((m) => m.boothId === booth.id);
-  const Icon = BOOTH_ICONS[booth.icon] ?? BOOTH_ICONS.utensils!;
+  const cover = coverUrl(booth.photoUrl);
   const groups = cartGroups(db, cart);
   const cartCount = groups.reduce((a, g) => a + g.lines.reduce((x, l) => x + l.qty, 0), 0);
   const cartTotal = groups.reduce((a, g) => a + g.subtotal, 0);
   const tint = booth.kind === "food" ? color.chiliSoft : color.skySoft;
-  const ink = booth.kind === "food" ? color.chiliDeep : color.skyDeep;
 
   return (
     <View className="bg-background flex-1">
       <ScrollView contentContainerClassName="pb-32">
-        <View className="border-ink border-b-2 px-4 pb-5" style={{ paddingTop: insets.top + 8, backgroundColor: tint }}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Kembali"
-            onPress={() => {
-              tap();
-              close();
-            }}
-            className="border-ink bg-card active:bg-secondary h-11 w-11 items-center justify-center rounded-sm border-2"
-          >
-            <ChevronLeft size={22} color={color.ink} strokeWidth={2.4} />
-          </Pressable>
-          <View className="mt-4 flex-row items-center gap-3.5">
-            <BoothMark icon={booth.icon} kind={booth.kind} size={60} />
+        <View className="border-ink border-b-2" style={{ backgroundColor: tint }}>
+          <View style={{ height: 196 + insets.top }} className="border-ink border-b-2">
+            {cover && PHOTOS[cover] ? (
+              <Image source={PHOTOS[cover]} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
+            ) : null}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Kembali"
+              onPress={() => {
+                tap();
+                close();
+              }}
+              className="border-ink bg-card active:bg-secondary absolute left-4 h-11 w-11 items-center justify-center rounded-sm border-2"
+              style={{ top: insets.top + 8 }}
+            >
+              <ChevronLeft size={22} color={color.ink} strokeWidth={2.4} />
+            </Pressable>
+          </View>
+          <View className="px-4 pb-5 pt-4">
+          <View className="flex-row items-center gap-3.5">
+            <BoothMark icon={booth.icon} kind={booth.kind} size={48} />
             <View className="flex-1 gap-0.5">
               <Text variant="title">{booth.name}</Text>
               <Text variant="small" className="text-ink-soft">
@@ -73,6 +80,7 @@ export default function BoothScreen() {
               );
             })}
           </View>
+          </View>
         </View>
 
         <View className="gap-3 px-4 pt-5">
@@ -80,11 +88,7 @@ export default function BoothScreen() {
             const q = cart[m.id] ?? 0;
             return (
               <View key={m.id} className={cn("border-ink bg-card flex-row gap-3 rounded-md border-2 p-3", !m.isAvailable && "opacity-55")}>
-                <View className="border-ink items-center justify-center rounded-sm border-2" style={{ width: 72, height: 72, backgroundColor: tint }}>
-                  {/* plate */}
-                  <View className="absolute" style={{ width: 50, height: 50, borderRadius: 25, backgroundColor: "rgba(255,253,248,0.75)" }} />
-                  <Icon size={30} color={ink} strokeWidth={1.9} />
-                </View>
+                <FoodPhoto url={m.photoUrl} icon={booth.icon} kind={booth.kind} size={88} />
                 <View className="flex-1 justify-between gap-1">
                   <View>
                     <Text className="font-body-bold text-[15.5px] leading-5">{m.name}</Text>
