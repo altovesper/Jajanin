@@ -49,8 +49,10 @@
 @layer base {
   html {
     background-color: var(--color-paper);
-    background-image: radial-gradient(#1f386421 1px, transparent 1px);
-    background-size: 22px 22px;
+    /* Doodles on top of the family dot grid; both stay faint behind cards. */
+    background-image: url("/pattern.svg"), radial-gradient(#1f386421 1px, transparent 1px);
+    background-size: 420px 420px, 22px 22px;
+    background-attachment: fixed, fixed;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 15px;

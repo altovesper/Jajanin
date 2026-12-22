@@ -190,16 +190,13 @@ export function MenuArt({ icon, kind, size = 88, className }: { icon: string; ki
 }
 
 /**
- * The product mark: a J whose hook ends in a round coin, on a sun tile.
- * Same geometry as docs/brand/jajanin-mark.svg.
+ * The product mark: a warm bowl of rice with steam rising, on a sun tile with
+ * the hard ink shadow. Same geometry as docs/brand/jajanin-mark.svg.
  */
 export function JajaninMark({ size = 40, className }: { size?: number; className?: string }) {
   return (
     <svg aria-hidden width={size} height={size} viewBox="0 0 48 48" className={className}>
-      <rect x="2" y="2" width="40" height="40" rx="5" fill="#141F38" transform="translate(4 4)" />
-      <rect x="2" y="2" width="40" height="40" rx="5" fill="#FFC000" stroke="#141F38" strokeWidth="3" />
-      <path d="M27 10v14.5a8.5 8.5 0 0 1-8.5 8.5" fill="none" stroke="#141F38" strokeWidth="5.5" strokeLinecap="round" />
-      <circle cx="15.5" cy="31.5" r="5.5" fill="#E4572E" stroke="#141F38" strokeWidth="3" />
+      <rect x="6" y="6" width="40" height="40" rx="6" fill="#141F38" /><rect x="2" y="2" width="40" height="40" rx="6" fill="#FFC000" stroke="#141F38" strokeWidth="3" /><path d="M17.5 12.5c-1.6-1.6 1.6-3.2 0-5M22.5 11.5c-1.6-1.6 1.6-3.2 0-5M27.5 12.5c-1.6-1.6 1.6-3.2 0-5" fill="none" stroke="#141F38" strokeWidth="2.2" strokeLinecap="round" /><path d="M11.5 24c0-6.5 4.8-9.5 10.5-9.5s10.5 3 10.5 9.5z" fill="#FFFDF8" stroke="#141F38" strokeWidth="2.5" strokeLinejoin="round" /><circle cx="18.5" cy="19.6" r="1.9" fill="#E4572E" stroke="#141F38" strokeWidth="1.2" /><path d="M24 17.6l3.4 2.6" stroke="#2C9A55" strokeWidth="2.6" strokeLinecap="round" /><path d="M7.5 24h29c0 7.2-6 12-14.5 12S7.5 31.2 7.5 24z" fill="#E4572E" stroke="#141F38" strokeWidth="3" strokeLinejoin="round" /><path d="M12 28.5h20" stroke="#141F38" strokeOpacity=".35" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   );
 }
