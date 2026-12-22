@@ -1,10 +1,37 @@
-# Brand Jajanin
+# Identitas Jajanin
 
-| Berkas | Isi |
+Buka `index.html` untuk lembar identitas lengkap.
+
+## Gagasan
+
+Tanda Jajanin adalah mangkuk cabai berisi nasi dengan tiga garis uap, di atas petak kuning matahari dengan bayangan tinta yang keras. Uap berarti hangat dan baru jadi: pesan di jam pelajaran, ambil saat istirahat. Kuning petak sama dengan kartu saldo koin dan tab aktif di aplikasi; bayangan keras sama dengan tombol dan kartu.
+
+## Berkas
+
+| Berkas | Pakai untuk |
 |---|---|
-| `jajanin-mark.svg` | Tanda: mangkuk nasi berasap di petak kuning dengan bayangan tinta. Dipakai di web (`app/icon.svg`, `JajaninMark`) dan mobile (`JajaninMark` di `src/components/kit.tsx`) |
-| `jajanin-app-icon.svg`, `jajanin-app-icon.png` | Ikon aplikasi penuh tepi untuk iOS dan Android |
+| `jajanin-mark.svg` | Tanda di latar terang. Dipakai di web (`app/icon.svg`, `JajaninMark`) dan mobile (`JajaninMark` di `src/components/kit.tsx`) |
+| `jajanin-mark-reverse.svg` | Tanda di latar tinta (bayangan krem) |
+| `jajanin-mark-mono.svg` | Satu warna, di bawah 20 px atau cetak satu warna |
+| `jajanin-lockup.svg`, `jajanin-lockup-reverse.svg` | Tanda dan wordmark (Bricolage Grotesque ExtraBold, sudah jadi garis) |
+| `jajanin-app-icon.svg`, `.png` | Ikon aplikasi 1024 px penuh tepi; platform memotong sendiri |
 | `jajanin-adaptive-foreground.svg` | Lapisan depan ikon adaptif Android (latar `#FFC000`) |
+
+Aset aplikasi ada di `apps/mobile/assets/` (ikon, ikon adaptif, splash, favicon) dan `apps/web/app/icon.svg`.
+
+## Konstruksi
+
+Kisi 48 satuan. Petak 40 × 40 dengan sudut 6, garis tinta 3, bayangan bergeser 4 ke kanan bawah. Ruang kosong minimal 8 satuan di setiap sisi.
+
+## Warna
+
+Cabai `#E4572E`, matahari `#FFC000`, tinta `#141F38`, krem `#F6F0E4`. Pendukung: daun `#2C9A55` (siap), langit `#1F8FB0` (booth minuman), kertas `#FFFDF8` (kartu), bata `#CF3B2B` (galat).
+
+## Jangan
+
+- Memutar, memiringkan, atau mengganti bayangan keras dengan bayangan lembut.
+- Memindahkan bayangan ke sisi lain.
+- Mengganti kuning petak dengan warna lain.
 
 ## Ikon booth
 
