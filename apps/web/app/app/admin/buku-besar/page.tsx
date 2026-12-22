@@ -3,6 +3,7 @@
 import { loadBalances, loadLedgerTransactions } from "@jajanin/db";
 import { LEDGER_KIND_LABEL, WALLET_OWNER_LABEL, formatCoins, formatCoinsSigned, formatDate, type LedgerKind } from "@jajanin/domain";
 import { useState } from "react";
+import { Pager, usePaged } from "@/components/pager";
 import { PageHead } from "@/components/shell";
 import { ErrorState, Skeleton, cx } from "@/components/ui";
 import { DEMO_DAY, wibDate, wibTime } from "@/lib/clock";
@@ -19,6 +20,7 @@ export default function LedgerPage() {
   });
 
   const txs = (query.data?.txs ?? []).filter((t) => kind === "all" || t.kind === kind);
+  const paged = usePaged(txs);
   const sum = (type: string) => (query.data?.balances ?? []).filter((b) => b.ownerType === type).reduce((a, b) => a + b.balanceCoins, 0);
 
   return (
@@ -72,7 +74,10 @@ export default function LedgerPage() {
                   type="button"
                   role="tab"
                   aria-selected={kind === f}
-                  onClick={() => setKind(f)}
+                  onClick={() => {
+                    setKind(f);
+                    paged.setPage(0);
+                  }}
                   className={cx(
                     "h-8 rounded-sm border-2 px-3 text-[13px] font-semibold",
                     kind === f ? "border-ink bg-ink text-sheet" : "border-ink/25 bg-sheet hover:border-ink",
@@ -101,7 +106,7 @@ export default function LedgerPage() {
                       </td>
                     </tr>
                   ) : (
-                    txs.map((t) =>
+                    paged.rows.map((t) =>
                       t.entries.map((e, i) => (
                         <tr key={`${t.id}-${i}`} className={cx(i === t.entries.length - 1 ? "border-b-2 border-ink/15" : "")}>
                           {i === 0 ? (
@@ -127,8 +132,9 @@ export default function LedgerPage() {
                   )}
                 </tbody>
               </table>
+              <Pager paged={paged} label="buku besar" />
             </div>
-            <p className="mt-3 text-[13px] text-muted">Menampilkan {txs.length} transaksi terakhir.</p>
+            <p className="mt-3 text-[13px] text-muted">{txs.length} transaksi terakhir, lima per halaman. Setiap transaksi punya dua baris yang jumlahnya nol.</p>
           </>
         )}
       </div>
