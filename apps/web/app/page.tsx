@@ -15,6 +15,7 @@ export default function Landing() {
       <Hero />
       <Features d={d} />
       <Proof d={d} />
+      <Surfaces />
       <HowItWorks d={d} />
       <Closing />
     </div>
@@ -213,6 +214,62 @@ function Proof({ d }: { d: ReturnType<typeof loadLandingData> }) {
           Dihitung dari data aplikasi demo: {d.schoolName}, {d.booths} booth, {d.menus} menu, {d.drivers} driver, Senin–Jumat 14–18 Des 2026. Booth
           tersibuk: {d.topBooth.name} ({d.topBooth.orders} pesanan).
         </p>
+      </Container>
+    </section>
+  );
+}
+
+const PHONE_SHOTS = [
+  { src: "/shots/mobile-beranda.webp", who: "Nadia, pembeli", caption: "Saldo koin, slot berikutnya, dan pesanan yang sedang berjalan." },
+  { src: "/shots/mobile-booth.webp", who: "Nadia, pembeli", caption: "Menu satu booth dengan sisa kuota tiap istirahat." },
+  { src: "/shots/mobile-tugas.webp", who: "Raka, driver", caption: "Tugas antar, kode serah, dan ongkir yang masuk ke dompet." },
+];
+
+function Surfaces() {
+  return (
+    <section id="permukaan" className="scroll-mt-20 border-b-2 border-ink py-24">
+      <Container>
+        <SectionHead
+          eyebrow="Siapa memakai yang mana"
+          title="Ponsel untuk yang bergerak, web untuk yang di konter"
+          body="Pembeli dan driver ada di kelas, lorong, dan lapangan, jadi mereka memakai aplikasi ponsel. Penjaga booth bekerja di tablet dekat wajan, admin sekolah di laptop TU. Tangkapan di bawah diambil dari emulator Android dan browser, bukan mockup."
+        />
+        <div className="mt-12 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-10 max-[1100px]:grid-cols-1">
+          <div>
+            <p className="label-mono flex items-center gap-2"><Smartphone size={15} aria-hidden /> Aplikasi ponsel · iOS dan Android</p>
+            <div className="mt-5 grid grid-cols-3 gap-4">
+              {PHONE_SHOTS.map((p) => (
+                <figure key={p.src}>
+                  <div className="overflow-hidden rounded-[22px] border-2 border-ink bg-ink p-1.5 shadow-hard">
+                    <Image src={p.src} alt={`Aplikasi ponsel Jajanin: ${p.caption}`} width={360} height={800} className="h-auto w-full rounded-[16px]" />
+                  </div>
+                  <figcaption className="mt-3 text-[13.5px] leading-5">
+                    <span className="font-semibold">{p.who}</span>
+                    <span className="block text-ink-soft">{p.caption}</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className="label-mono flex items-center gap-2"><Tablet size={15} aria-hidden /> Aplikasi web · tablet dan laptop</p>
+            <figure className="mt-5 overflow-hidden rounded-md border-2 border-ink bg-sheet shadow-hard-lg">
+              <Image src="/shots/web-board.png" alt="Papan pesanan booth di tablet" width={1440} height={900} className="h-auto w-full" />
+            </figure>
+            <dl className="mt-6 divide-y divide-ink/15 border-y-2 border-ink text-[15px]">
+              {[
+                ["Booth", "Papan pesanan berbunyi, tandai siap, atur menu, stok, dan kuota per slot."],
+                ["Admin sekolah", "Validasi isi ulang koin, setujui driver baru, baca buku besar dan laporan."],
+                ["Pembeli dan driver", "Semua lewat ponsel. Di web, alurnya bisa dicoba di Mode Demo 3 Layar."],
+              ].map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[140px_1fr] gap-4 py-3">
+                  <dt className="font-semibold">{k}</dt>
+                  <dd className="text-ink-soft">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
       </Container>
     </section>
   );
