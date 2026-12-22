@@ -4,6 +4,7 @@ import { loadCatalog, loadOrders, setMenuAvailable } from "@jajanin/db";
 import { REFUNDED, formatCoins } from "@jajanin/domain";
 import { Search, UtensilsCrossed } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Pager, usePaged } from "@/components/pager";
 import { PageHead } from "@/components/shell";
 import { EmptyState, ErrorState, Kbd, MenuArt, Skeleton, cx } from "@/components/ui";
 import { useBooth } from "@/lib/booth";
@@ -47,6 +48,7 @@ export default function MenuPage() {
   }, [query.data]);
 
   const items = (query.data?.menu ?? []).filter((m) => m.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const paged = usePaged(items);
   const soldOut = (query.data?.menu ?? []).filter((m) => !m.isAvailable).length;
 
   return (
@@ -65,7 +67,10 @@ export default function MenuPage() {
             <input
               ref={search}
               value={q}
-              onChange={(e) => setQ(e.target.value)}
+              onChange={(e) => {
+                setQ(e.target.value);
+                paged.setPage(0);
+              }}
               placeholder="Cari menu"
               aria-label="Cari menu"
               className="min-w-0 flex-1 bg-transparent outline-none"
@@ -110,7 +115,7 @@ export default function MenuPage() {
                 </tr>
               </thead>
               <tbody>
-                {items.map((m) => (
+                {paged.rows.map((m) => (
                   <tr key={m.id} className={cx("border-b border-ink/10 last:border-0", !m.isAvailable && "bg-paper/60")}>
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-4">
@@ -164,6 +169,7 @@ export default function MenuPage() {
                 ))}
               </tbody>
             </table>
+            <Pager paged={paged} label="menu" />
           </div>
         )}
       </div>

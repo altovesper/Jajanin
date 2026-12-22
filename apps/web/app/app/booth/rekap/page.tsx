@@ -3,6 +3,7 @@
 import { loadMyLedger, loadOrders, loadSales } from "@jajanin/db";
 import { REFUNDED, formatCoins, formatCoinsSigned, formatDate, formatNumber, formatRupiah, COIN_VALUE_IDR, LEDGER_KIND_LABEL } from "@jajanin/domain";
 import { PageHead } from "@/components/shell";
+import { Pager, usePaged } from "@/components/pager";
 import { ErrorState, Skeleton, cx } from "@/components/ui";
 import { useBooth } from "@/lib/booth";
 import { DEMO_DAY, wibTime } from "@/lib/clock";
@@ -52,6 +53,7 @@ function SalesBody({ data }: { data: { sales: { serviceDate: string; orders: num
   const settled = data.today.filter((o) => o.status === "completed");
   const pendingCoins = live.filter((o) => o.status !== "completed").reduce((a, o) => a + o.subtotalCoins, 0);
   const refunded = data.today.filter((o) => REFUNDED.has(o.status)).length;
+  const ledger = usePaged(data.ledger);
 
   return (
     <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-5 max-[1180px]:grid-cols-1">
@@ -84,7 +86,7 @@ function SalesBody({ data }: { data: { sales: { serviceDate: string; orders: num
         </div>
       </section>
 
-      <section className="card p-6">
+      <section className="card flex flex-col p-6">
         <p className="label-mono">Hari ini · {formatDate(DEMO_DAY, { weekday: true })}</p>
         <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-5">
           <Stat label="Pesanan masuk" value={formatNumber(live.length)} />
@@ -97,8 +99,8 @@ function SalesBody({ data }: { data: { sales: { serviceDate: string; orders: num
           <p className="mt-2 text-muted">Belum ada koin masuk.</p>
         ) : (
           <ul className="mt-2 divide-y divide-ink/10">
-            {data.ledger.slice(0, 6).map((l) => (
-              <li key={l.transactionId} className="flex items-center justify-between gap-3 py-2 text-[14px]">
+            {ledger.rows.map((l) => (
+              <li key={l.transactionId} className="flex h-[40px] items-center justify-between gap-3 text-[14px]">
                 <span className="min-w-0 truncate">
                   <span className="tabular font-mono text-[12px] text-muted">{formatDate(l.at.slice(0, 10)).slice(0, 6)} {wibTime(l.at)}</span> · {LEDGER_KIND_LABEL[l.kind]}
                 </span>
@@ -107,6 +109,7 @@ function SalesBody({ data }: { data: { sales: { serviceDate: string; orders: num
             ))}
           </ul>
         )}
+        <Pager paged={ledger} label="dompet booth" className="-mx-6 -mb-6 mt-auto px-6" />
       </section>
     </div>
   );

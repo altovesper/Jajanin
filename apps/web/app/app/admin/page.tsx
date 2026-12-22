@@ -4,6 +4,7 @@ import { type TopupView, loadBalances, loadTopups, reviewTopup } from "@jajanin/
 import { COIN_VALUE_IDR, TOPUP_MAX_PER_DAY, TOPUP_STATUS_LABEL, formatCoins, formatDate, formatRupiah } from "@jajanin/domain";
 import { Check, ImageOff, Inbox, QrCode, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Pager, usePaged } from "@/components/pager";
 import { PageHead } from "@/components/shell";
 import { Button, EmptyState, ErrorState, Kbd, Skeleton, cx } from "@/components/ui";
 import { DEMO_DAY, demoAt, wibDate, wibTime } from "@/lib/clock";
@@ -30,6 +31,14 @@ export default function TopupPage() {
 
   const pending = query.data?.pending ?? [];
   const selected = useMemo(() => pending.find((t) => t.id === selectedId) ?? pending[0] ?? null, [pending, selectedId]);
+  const queue = usePaged(pending);
+  const recent = usePaged(query.data?.recent ?? []);
+  // J/K can move the selection past this page; follow it.
+  const selectedIndex = selected ? pending.indexOf(selected) : -1;
+  const { size: queueSize, setPage: setQueuePage } = queue;
+  useEffect(() => {
+    if (selectedIndex >= 0) setQueuePage(Math.floor(selectedIndex / queueSize));
+  }, [selectedIndex, queueSize, setQueuePage]);
 
   async function decide(t: TopupView, approve: boolean) {
     setBusy(true);
@@ -106,8 +115,8 @@ export default function TopupPage() {
         ) : query.status === "error" ? (
           <ErrorState title="Antrean isi ulang tidak bisa dimuat" error={query.error} onRetry={query.reload} />
         ) : (
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-5 max-[1180px]:grid-cols-1">
-            <section className="card overflow-hidden p-0" aria-label="Antrean validasi">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-stretch gap-5 max-[1180px]:grid-cols-1">
+            <section className="card flex flex-col overflow-hidden p-0" aria-label="Antrean validasi">
               <header className="flex items-center justify-between border-b-2 border-ink bg-sun px-5 py-3">
                 <h2 className="font-display text-[18px] font-extrabold">Menunggu validasi</h2>
                 <span className="tabular font-mono text-[13px]">{pending.length}</span>
@@ -118,7 +127,7 @@ export default function TopupPage() {
                 </div>
               ) : (
                 <ul>
-                  {pending.map((t) => (
+                  {queue.rows.map((t) => (
                     <li key={t.id}>
                       <button
                         type="button"
@@ -128,7 +137,7 @@ export default function TopupPage() {
                         }}
                         aria-current={selected?.id === t.id}
                         className={cx(
-                          "flex w-full items-center gap-4 border-b border-ink/10 px-5 py-3 text-left",
+                          "flex h-[66px] w-full items-center gap-4 border-b border-ink/10 px-5 text-left",
                           selected?.id === t.id ? "bg-sun-soft" : "hover:bg-paper/70",
                         )}
                       >
@@ -145,6 +154,7 @@ export default function TopupPage() {
                   ))}
                 </ul>
               )}
+              <Pager paged={queue} label="antrean validasi" className="mt-auto" />
             </section>
 
             {selected ? (
@@ -213,9 +223,9 @@ export default function TopupPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {query.data.recent.map((t) => (
+                  {recent.rows.map((t) => (
                     <tr key={t.id} className="border-b border-ink/10 last:border-0">
-                      <td className="px-5 py-2.5 font-mono">{t.referenceCode}</td>
+                      <td className="h-[46px] px-5 font-mono">{t.referenceCode}</td>
                       <td className="px-3 py-2.5">
                         {t.userName} <span className="text-muted">· {t.userClass}</span>
                       </td>
@@ -231,6 +241,7 @@ export default function TopupPage() {
                   ))}
                 </tbody>
               </table>
+              <Pager paged={recent} label="isi ulang yang baru diproses" />
             </section>
           </div>
         )}

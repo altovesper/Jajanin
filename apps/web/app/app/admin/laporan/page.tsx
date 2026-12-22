@@ -2,6 +2,7 @@
 
 import { loadOrders, loadSales, loadSlotLoads } from "@jajanin/db";
 import { REFUNDED, formatCoins, formatNumber, formatPercent, slotLoad } from "@jajanin/domain";
+import { Pager, usePaged } from "@/components/pager";
 import { PageHead } from "@/components/shell";
 import { BoothMark, ErrorState, Skeleton, cx } from "@/components/ui";
 import { DEMO_DAY } from "@/lib/clock";
@@ -48,60 +49,75 @@ export default function ReportPage() {
                   <Stat label="Penjualan pekan lalu" value={formatCoins(totalWeek)} />
                   <Stat label="Booth penuh di Istirahat 1" value={formatNumber(rows.filter((r) => r.slots[0] && slotLoad(r.slots[0].active, r.slots[0].max).level === "full").length)} />
                 </div>
-                <div className="card mt-6 overflow-hidden p-0">
-                  <table className="w-full text-left text-[14px]">
-                    <thead className="border-b-2 border-ink bg-paper-deep/60">
-                      <tr>
-                        <th className="label-mono px-5 py-3 font-normal">Booth</th>
-                        {catalog.slots.map((s) => (
-                          <th key={s.id} className="label-mono w-[190px] px-3 py-3 font-normal">
-                            {s.name}
-                          </th>
-                        ))}
-                        <th className="label-mono px-3 py-3 text-right font-normal">Pesanan pekan lalu</th>
-                        <th className="label-mono px-5 py-3 text-right font-normal">Koin pekan lalu</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {rows.map((r) => (
-                        <tr key={r.booth.id} className="border-b border-ink/10 last:border-0">
-                          <td className="px-5 py-2.5">
-                            <span className="flex items-center gap-3">
-                              <BoothMark icon={r.booth.icon} kind={r.booth.kind} size={30} className="!border-[1.5px]" />
-                              <span className="font-semibold">{r.booth.name}</span>
-                            </span>
-                          </td>
-                          {r.slots.map((l, i) => {
-                            const load = slotLoad(l?.active ?? 0, l?.max ?? 0);
-                            return (
-                              <td key={i} className="px-3 py-2.5">
-                                <span className="flex items-center gap-2.5">
-                                  <span className="h-2.5 w-20 overflow-hidden rounded-[2px] border border-ink/60 bg-sheet">
-                                    <span
-                                      className={cx("block h-full", load.level === "full" ? "bg-brick" : load.level === "busy" ? "bg-chili" : "bg-leaf")}
-                                      style={{ width: `${load.max ? (load.active / load.max) * 100 : 0}%` }}
-                                    />
-                                  </span>
-                                  <span className="tabular text-[13px] text-muted">
-                                    {load.active}/{load.max}
-                                  </span>
-                                </span>
-                              </td>
-                            );
-                          })}
-                          <td className="tabular px-3 py-2.5 text-right">{formatNumber(r.weekOrders)}</td>
-                          <td className="tabular px-5 py-2.5 text-right font-semibold">{formatCoins(r.weekCoins)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <BoothTable rows={rows} slots={catalog.slots} />
               </>
             );
           })()
         )}
       </div>
     </>
+  );
+}
+
+type BoothRow = {
+  booth: { id: string; name: string; icon: string; kind: "food" | "drink" };
+  weekCoins: number;
+  weekOrders: number;
+  slots: ({ active: number; max: number } | undefined)[];
+};
+
+function BoothTable({ rows, slots }: { rows: BoothRow[]; slots: { id: string; name: string }[] }) {
+  const paged = usePaged(rows);
+  return (
+    <div className="card mt-6 overflow-hidden p-0">
+      <table className="w-full text-left text-[14px]">
+        <thead className="border-b-2 border-ink bg-paper-deep/60">
+          <tr>
+            <th className="label-mono px-5 py-3 font-normal">Booth</th>
+            {slots.map((s) => (
+              <th key={s.id} className="label-mono w-[190px] px-3 py-3 font-normal">
+                {s.name}
+              </th>
+            ))}
+            <th className="label-mono px-3 py-3 text-right font-normal">Pesanan pekan lalu</th>
+            <th className="label-mono px-5 py-3 text-right font-normal">Koin pekan lalu</th>
+          </tr>
+        </thead>
+        <tbody>
+          {paged.rows.map((r) => (
+            <tr key={r.booth.id} className="border-b border-ink/10 last:border-0">
+              <td className="h-[52px] px-5">
+                <span className="flex items-center gap-3">
+                  <BoothMark icon={r.booth.icon} kind={r.booth.kind} size={30} className="!border-[1.5px]" />
+                  <span className="font-semibold">{r.booth.name}</span>
+                </span>
+              </td>
+              {r.slots.map((l, i) => {
+                const load = slotLoad(l?.active ?? 0, l?.max ?? 0);
+                return (
+                  <td key={i} className="px-3 py-2.5">
+                    <span className="flex items-center gap-2.5">
+                      <span className="h-2.5 w-20 overflow-hidden rounded-[2px] border border-ink/60 bg-sheet">
+                        <span
+                          className={cx("block h-full", load.level === "full" ? "bg-brick" : load.level === "busy" ? "bg-chili" : "bg-leaf")}
+                          style={{ width: `${load.max ? (load.active / load.max) * 100 : 0}%` }}
+                        />
+                      </span>
+                      <span className="tabular text-[13px] text-muted">
+                        {load.active}/{load.max}
+                      </span>
+                    </span>
+                  </td>
+                );
+              })}
+              <td className="tabular px-3 py-2.5 text-right">{formatNumber(r.weekOrders)}</td>
+              <td className="tabular px-5 py-2.5 text-right font-semibold">{formatCoins(r.weekCoins)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <Pager paged={paged} label="laporan booth" />
+    </div>
   );
 }
 

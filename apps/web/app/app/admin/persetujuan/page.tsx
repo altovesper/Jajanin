@@ -4,6 +4,7 @@ import { loadApplications, loadDrivers, reviewDriverApplication } from "@jajanin
 import { DRIVER_APPLICATION_LABEL, formatDate } from "@jajanin/domain";
 import { Bike, Check, UserCheck, X } from "lucide-react";
 import { useState } from "react";
+import { Pager, usePaged } from "@/components/pager";
 import { PageHead } from "@/components/shell";
 import { Button, EmptyState, ErrorState, Skeleton, cx } from "@/components/ui";
 import { demoAt, wibDate } from "@/lib/clock";
@@ -21,6 +22,8 @@ export default function DriverApprovalPage() {
 
   const submitted = query.data?.apps.filter((a) => a.status === "submitted") ?? [];
   const done = query.data?.apps.filter((a) => a.status !== "submitted") ?? [];
+  const drivers = usePaged(query.data?.drivers ?? []);
+  const history = usePaged(done);
 
   async function decide(id: string, name: string, approve: boolean) {
     try {
@@ -110,40 +113,48 @@ export default function DriverApprovalPage() {
               </div>
             )}
 
-            <div className="grid grid-cols-2 items-start gap-5 max-[1180px]:grid-cols-1">
-              <section className="card p-0">
-                <h2 className="flex items-center justify-between border-b-2 border-ink px-5 py-3 font-display text-[18px] font-extrabold">
+            <div className="grid grid-cols-2 items-stretch gap-5 max-[1180px]:grid-cols-1">
+              <section className="card flex flex-col p-0">
+                <h2 className="flex h-[52px] items-center justify-between border-b-2 border-ink px-5 font-display text-[18px] font-extrabold">
                   Driver aktif <span className="tabular font-mono text-[13px] font-medium">{query.data.drivers.length}</span>
                 </h2>
                 <ul>
-                  {query.data.drivers.map((d) => (
-                    <li key={d.userId} className="flex items-center gap-3 border-b border-ink/10 px-5 py-2.5 last:border-0">
+                  {drivers.rows.map((d) => (
+                    <li key={d.userId} className="flex h-[62px] items-center gap-3 border-b border-ink/10 px-5 last:border-0">
                       <Bike aria-hidden size={18} className={d.isOnline ? "text-leaf-deep" : "text-faint"} />
-                      <span className="flex-1">
-                        {d.name} <span className="text-muted">· {d.classOrTitle}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold">{d.name}</span>
+                        <span className="block truncate text-[13px] text-muted">{d.classOrTitle}</span>
                       </span>
                       <span className={cx("text-[13px]", d.isOnline ? "font-semibold text-leaf-deep" : "text-muted")}>{d.isOnline ? "Siap antar" : "Istirahat"}</span>
                     </li>
                   ))}
                 </ul>
+                <Pager paged={drivers} label="driver aktif" className="mt-auto" />
               </section>
-              <section className="card p-0">
-                <h2 className="border-b-2 border-ink px-5 py-3 font-display text-[18px] font-extrabold">Riwayat keputusan</h2>
+              <section className="card flex flex-col p-0">
+                <h2 className="flex h-[52px] items-center justify-between border-b-2 border-ink px-5 font-display text-[18px] font-extrabold">
+                  Riwayat keputusan <span className="tabular font-mono text-[13px] font-medium">{done.length}</span>
+                </h2>
                 {done.length === 0 ? (
-                  <p className="px-5 py-4 text-muted">Belum ada.</p>
+                  <p className="px-5 py-4 text-muted">Belum ada keputusan.</p>
                 ) : (
                   <ul>
-                    {done.map((a) => (
-                      <li key={a.id} className="border-b border-ink/10 px-5 py-2.5 last:border-0">
-                        <span className="font-semibold">{a.userName}</span> <span className="text-muted">· {a.userClass}</span>
-                        <span className={cx("float-right text-[13px] font-semibold", a.status === "approved" ? "text-leaf-deep" : "text-brick")}>
-                          {DRIVER_APPLICATION_LABEL[a.status]}
+                    {history.rows.map((a) => (
+                      <li key={a.id} className="flex h-[62px] items-center gap-3 border-b border-ink/10 px-5 last:border-0">
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-semibold">{a.userName}</span>
+                          <span className="block truncate text-[13px] text-muted" title={a.rejectReason ?? undefined}>
+                            {a.userClass}
+                            {a.rejectReason ? ` · ${a.rejectReason}` : ""}
+                          </span>
                         </span>
-                        {a.rejectReason ? <p className="text-[13px] text-muted">{a.rejectReason}</p> : null}
+                        <span className={cx("text-[13px] font-semibold", a.status === "approved" ? "text-leaf-deep" : "text-brick")}>{DRIVER_APPLICATION_LABEL[a.status]}</span>
                       </li>
                     ))}
                   </ul>
                 )}
+                <Pager paged={history} label="riwayat keputusan" className="mt-auto" />
               </section>
             </div>
           </div>
