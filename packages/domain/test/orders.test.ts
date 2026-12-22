@@ -174,6 +174,7 @@ describe("codes", () => {
     expect(handoverCode("order-1")).toMatch(/^\d{4}$/);
     expect(codesMatch("K7QA", " k7qa ")).toBe(true);
     const codes = new Set(Array.from({ length: 300 }, (_, i) => pickupCode(`o-${i}`)));
+    for (const c of codes) expect(c).toMatch(/^[A-HJKMNP-Z2-9]{4}$/);
     expect(codes.size).toBeGreaterThan(290);
   });
 });
