@@ -60,6 +60,8 @@ export function Board({ session, compact = false, onAction }: { session: Session
   const nextSlot = catalog.slots.find((s) => slotState(s, NOW_MINUTES).phase !== "over") ?? catalog.slots[0]!;
   const [slotId, setSlotId] = useState(nextSlot.id);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
+  // Orders that arrived or were touched while this screen was open stay on top of their column.
+  const [pinned, setPinned] = useState<string[]>([]);
   const [rejecting, setRejecting] = useState<OrderView | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +71,7 @@ export function Board({ session, compact = false, onAction }: { session: Session
     if (m.type === "order.placed" && m.boothIds.includes(session.boothId!)) {
       chime();
       setFresh((f) => new Set([...f, ...m.orderIds]));
+      setPinned((p) => [...m.orderIds, ...p]);
       query.reload();
     } else if (m.type === "order.changed" || m.type === "delivery.claimed") {
       query.reload();
@@ -79,12 +82,18 @@ export function Board({ session, compact = false, onAction }: { session: Session
   const orders = useMemo(() => (query.data?.orders ?? []).filter((o) => o.breakSlotId === slotId), [query.data, slotId]);
   const byColumn = useMemo(() => {
     const map: Record<BoardColumn, OrderView[]> = { new: [], preparing: [], ready: [] };
-    for (const o of [...orders].sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))) {
+    // Oldest first so the queue is fair, but what just arrived or was just handled sits on top.
+    const rank = (o: OrderView) => {
+      const i = pinned.indexOf(o.id);
+      return i === -1 ? Number.MAX_SAFE_INTEGER : i;
+    };
+    const sorted = [...orders].sort((a, b) => rank(a) - rank(b) || (a.createdAt < b.createdAt ? -1 : 1));
+    for (const o of sorted) {
       const col = boardColumn(o.status);
       if (col) map[col].push(o);
     }
     return map;
-  }, [orders]);
+  }, [orders, pinned]);
   const done = orders.filter((o) => boardColumn(o.status) === null);
   const flat = [...byColumn.new, ...byColumn.preparing, ...byColumn.ready];
 
@@ -95,6 +104,7 @@ export function Board({ session, compact = false, onAction }: { session: Session
       const status = await mutate(session, (tx, s) => applyOrderAction(tx, s, o.id, action, { at: demoAt(), ...(reason ? { reason } : {}) }));
       post({ type: "order.changed", orderId: o.id, status, by: "booth" });
       onAction?.(o.id, status);
+      setPinned((p) => [o.id, ...p.filter((x) => x !== o.id)]);
       setFresh((f) => {
         const next = new Set(f);
         next.delete(o.id);
