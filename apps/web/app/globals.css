@@ -1,0 +1,211 @@
+@import "tailwindcss";
+
+/*
+  Jajanin: cheerful and hungry, but tidy. The SCRIPTA family style at full
+  volume: 2 px ink rules, hard offset shadows, mono eyebrows, a dotted
+  cream page. Chili is the one action colour; sun marks the slot that is
+  open now; sky marks drink booths. Values match docs/FONDASI.md and
+  apps/mobile/global.css; change them in both places.
+*/
+@theme {
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, sans-serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --color-ink: #141f38;
+  --color-ink-soft: #2a3553;
+  --color-muted: #5b6579;
+  --color-faint: #7a8396;
+  --color-paper: #f6f0e4;
+  --color-paper-deep: #ece3d1;
+  --color-sheet: #fffdf8;
+  --color-line: #d9cfbb;
+
+  --color-chili: #e4572e;
+  --color-chili-deep: #b83d19;
+  --color-chili-soft: #fbe1d6;
+  --color-sun: #ffc000;
+  --color-sun-soft: #fff1c2;
+  --color-sky: #1f8fb0;
+  --color-sky-deep: #156a83;
+  --color-sky-soft: #d8eef4;
+  --color-leaf: #2c9a55;
+  --color-leaf-deep: #1f7a42;
+  --color-leaf-soft: #dcf0e2;
+  --color-brick: #cf3b2b;
+  --color-brick-soft: #f8dcd8;
+
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  --shadow-hard-sm: 2px 2px 0 #141f38;
+  --shadow-hard: 4px 4px 0 #141f38;
+  --shadow-hard-lg: 7px 7px 0 #141f38;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    /* Doodles on top of the family dot grid; both stay faint behind cards. */
+    background-image: url("/pattern.svg"), radial-gradient(#1f386421 1px, transparent 1px);
+    background-size: 420px 420px, 22px 22px;
+    background-attachment: fixed, fixed;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: var(--color-sun);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-sky);
+    outline-offset: 2px;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Mono label, the family eyebrow. */
+@utility eyebrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-chili-deep);
+}
+
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* Ink-ruled card with the hard offset shadow: Jajanin's signature. */
+@utility card {
+  background: var(--color-sheet);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-hard);
+}
+
+/* Square data tag, 4 px corners, no dot. For statuses in lists. */
+@utility tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-sm);
+  padding: 0 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  transition:
+    background-color 120ms,
+    transform 80ms var(--ease-out),
+    box-shadow 80ms var(--ease-out);
+  &:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+  &:disabled,
+  &[aria-disabled="true"] {
+    opacity: 0.45;
+  }
+}
+
+/* The price sticker: tilted, sun yellow, ink edge. */
+@utility sticker {
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-sun);
+  box-shadow: var(--shadow-hard-sm);
+  font-family: var(--font-display);
+  font-weight: 800;
+  transform: rotate(-4deg);
+}
+
+@utility skeleton {
+  background: linear-gradient(90deg, var(--color-paper-deep) 0%, #f5efe3 50%, var(--color-paper-deep) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: var(--radius-xs);
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* A new order lands on the booth board. */
+@keyframes arrive {
+  0% {
+    background-color: var(--color-sun);
+  }
+  100% {
+    background-color: var(--color-sheet);
+  }
+}
+@utility arrive {
+  animation: arrive 1.6s var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .arrive {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
