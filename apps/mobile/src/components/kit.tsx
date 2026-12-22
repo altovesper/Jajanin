@@ -51,7 +51,7 @@ export function Raised({ children, className, offset = 4, style, tone = "sheet" 
 export function ScreenHeader({ eyebrow, title, right, children }: { eyebrow?: string; title: string; right?: ReactNode; children?: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
-    <View className="bg-background px-4 pb-3" style={{ paddingTop: insets.top + 12 }}>
+    <View className="px-4 pb-3" style={{ paddingTop: insets.top + 12 }}>
       <View className="flex-row items-end justify-between gap-3">
         <View className="shrink gap-1">
           {eyebrow ? <Text variant="eyebrow">{eyebrow}</Text> : null}

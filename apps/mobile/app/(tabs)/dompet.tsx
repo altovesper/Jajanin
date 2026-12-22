@@ -19,6 +19,19 @@ export default function WalletScreen() {
     .orders({ userId: me.id, role: "buyer" }, { buyerId: me.id, statuses: ["paid", "accepted", "preparing", "ready", "awaiting_driver", "picked_up", "arrived"] })
     .reduce((a, o) => a + o.subtotalCoins + o.deliveryFeeCoins, 0);
 
+  // Name the order a ledger line belongs to; the stored memo repeats the kind.
+  const orderById = new Map(
+    [
+      ...db.orders({ userId: me.id, role: "buyer" }, { buyerId: me.id }),
+      ...(me.roles.includes("driver") ? db.orders({ userId: me.id, role: "driver" }, { driverId: me.id }) : []),
+    ].map((o) => [o.id, o]),
+  );
+  const boothName = new Map(db.catalog().booths.map((b) => [b.id, b.name]));
+  const detail = (l: (typeof lines)[number]) => {
+    const o = l.refType === "order" && l.refId ? orderById.get(l.refId) : undefined;
+    return o ? `#${o.pickupCode} · ${boothName.get(o.boothId) ?? ""}` : l.memo;
+  };
+
   return (
     <ScrollView contentContainerClassName="gap-6 pb-10">
       <ScreenHeader eyebrow="1 koin = Rp1.000" title="Dompet" />
@@ -58,7 +71,7 @@ export default function WalletScreen() {
               <View className="flex-1">
                 <Text className="font-body-semibold text-[15px] leading-5">{LEDGER_KIND_LABEL[l.kind]}</Text>
                 <Text variant="small" numberOfLines={1}>
-                  {l.at.slice(0, 10) === DEMO_DAY ? `Hari ini ${wibClock(l.at)}` : formatDate(l.at.slice(0, 10))} · {l.memo}
+                  {l.at.slice(0, 10) === DEMO_DAY ? `Hari ini ${wibClock(l.at)}` : formatDate(l.at.slice(0, 10))} · {detail(l)}
                 </Text>
               </View>
               <Text className={cn("font-display text-[16px]", l.amountCoins > 0 ? "text-leaf-deep" : "text-ink")}>{formatCoinsSigned(l.amountCoins)}</Text>

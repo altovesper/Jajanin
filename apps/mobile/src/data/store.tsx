@@ -10,6 +10,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useRef, useState }
 // exactly the same rows.
 
 const KEY = "jajanin.log.v1";
+const WHO = "jajanin.who.v1";
 export const NOW_MINUTES = toMinutes(DEMO_NOW);
 export const DEMO_DAY = DEMO_DATE;
 const opened = Date.now();
@@ -85,6 +86,8 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
   const [db, setDb] = useState<MemoryDb | null>(null);
   const log = useRef<Command[]>([]);
   const placed = useRef<Set<string>>(new Set());
+  // Top-ups marked paid on this phone, with when; the admin is simulated too.
+  const paidTopups = useRef<Map<string, number>>(new Map());
   const [version, setVersion] = useState(0);
   const [persona, setPersonaState] = useState<PersonaName>("Nadia Putri");
   const [mode, setMode] = useState<Mode>("buyer");
@@ -97,12 +100,20 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
     (async () => {
       const fresh = new MemoryDb(generateSeed());
       const saved = await AsyncStorage.getItem(KEY).catch(() => null);
+      const who = await AsyncStorage.getItem(WHO).catch(() => null);
+      if (who) {
+        const w = JSON.parse(who) as { persona?: PersonaName; mode?: Mode };
+        if (w.persona && (PERSONAS as readonly string[]).includes(w.persona)) setPersonaState(w.persona);
+        if (w.mode === "buyer" || w.mode === "driver") setMode(w.mode);
+      }
       const commands: Command[] = saved ? JSON.parse(saved) : [];
       const kept: Command[] = [];
       for (const c of commands) {
         try {
           const v = apply(fresh, c);
           if (c.t === "checkout") for (const id of (v as { orderIds: string[] }).orderIds) placed.current.add(id);
+          if (c.t === "topup_paid") paidTopups.current.set(c.topupId, new Date(c.at).getTime());
+          if (c.t === "topup_approve") paidTopups.current.delete(c.topupId);
           kept.push(c);
         } catch {
           // A command that no longer applies (older seed) is dropped, not fatal.
@@ -122,6 +133,8 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
       try {
         const value = apply(db, c);
         if (c.t === "checkout") for (const id of (value as { orderIds: string[] }).orderIds) placed.current.add(id);
+        if (c.t === "topup_paid") paidTopups.current.set(c.topupId, new Date(c.at).getTime());
+        if (c.t === "topup_approve") paidTopups.current.delete(c.topupId);
         log.current.push(c);
         AsyncStorage.setItem(KEY, JSON.stringify(log.current)).catch(() => {});
         setVersion((v) => v + 1);
@@ -138,6 +151,7 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
     await AsyncStorage.removeItem(KEY).catch(() => {});
     log.current = [];
     placed.current.clear();
+    paidTopups.current.clear();
     setCart({});
     setDb(new MemoryDb(generateSeed()));
     setVersion((v) => v + 1);
@@ -172,9 +186,22 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
           run({ t: "action", actorId: null, orderId: id, action: step.action, at: nowIso() });
         }
       }
+      // The school admin approves a paid top-up from the web console; here it
+      // lands after 8 seconds so the wallet flow can be seen end to end.
+      for (const [id, paidAt] of paidTopups.current) {
+        if (now - paidAt >= 8000) {
+          paidTopups.current.delete(id);
+          const r = run({ t: "topup_approve", topupId: id, at: nowIso() });
+          if (r.ok) showToast("Isi ulang disetujui. Koin sudah masuk.");
+        }
+      }
     }, 1000);
     return () => clearInterval(timer);
-  }, [db, run]);
+  }, [db, run, showToast]);
+
+  useEffect(() => {
+    if (db) AsyncStorage.setItem(WHO, JSON.stringify({ persona, mode })).catch(() => {});
+  }, [db, persona, mode]);
 
   const value = useMemo<StoreState | null>(() => {
     if (!db) return null;

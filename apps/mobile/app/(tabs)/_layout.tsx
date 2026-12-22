@@ -1,6 +1,7 @@
 import { type BottomTabBarProps, Tabs } from "expo-router/tabs";
 import { Bike, CircleUserRound, House, ReceiptText, Wallet, Coins } from "lucide-react-native";
 import { Pressable, View } from "react-native";
+import { Backdrop } from "@/components/backdrop";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { tap } from "@/components/haptics";
 import { ToastHost } from "@/components/kit";
@@ -71,8 +72,9 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   return (
-    <>
-      <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.paper } }}>
+    <View className="bg-background flex-1">
+      <Backdrop />
+      <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: "transparent" } }}>
         <Tabs.Screen name="index" />
         <Tabs.Screen name="pesanan" />
         <Tabs.Screen name="dompet" />
@@ -81,6 +83,6 @@ export default function TabsLayout() {
         <Tabs.Screen name="akun" />
       </Tabs>
       <View pointerEvents="none" className="bg-background absolute left-0 right-0 top-0" style={{ height: insets.top }} />
-    </>
+    </View>
   );
 }

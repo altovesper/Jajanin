@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { tap } from "@/components/haptics";
 import { BoothMark, FoodPhoto, Raised, useClose } from "@/components/kit";
 import { Text } from "@/components/ui/text";
+import { Backdrop } from "@/components/backdrop";
 import { PHOTOS, coverUrl } from "@/data/photos";
 import { cartGroups, loadFor } from "@/data/selectors";
 import { NOW_MINUTES, useStore } from "@/data/store";
@@ -31,6 +32,7 @@ export default function BoothScreen() {
 
   return (
     <View className="bg-background flex-1">
+      <Backdrop />
       <ScrollView contentContainerClassName="pb-32">
         <View className="border-ink border-b-2" style={{ backgroundColor: tint }}>
           <View style={{ height: 196 + insets.top }} className="border-ink border-b-2">
