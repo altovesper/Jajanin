@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "Jajanin",
+    "slug": "jajanin",
+    "scheme": "jajanin",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F6F0E4",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "id.web.scripta.jajanin",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "id.web.scripta.jajanin",
+      "permissions": ["android.permission.VIBRATE"],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFC000"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120,
+          "backgroundColor": "#F6F0E4",
+          "resizeMode": "contain"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

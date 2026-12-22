@@ -267,7 +267,7 @@ export class MemoryDb {
     return {
       isDriver: !!profile,
       isOnline: profile?.isOnline ?? false,
-      application: application ? { status: application.status, rejectReason: application.rejectReason ?? null, createdAt: iso(application.createdAt) } : null,
+      application: application ? { status: application.status ?? "submitted", rejectReason: application.rejectReason ?? null, createdAt: iso(application.createdAt) } : null,
       completedCount: this.rows.deliveries.filter((d) => d.driverId === userId && d.status === "delivered").length,
     };
   }
