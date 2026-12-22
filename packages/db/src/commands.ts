@@ -283,7 +283,7 @@ export async function applyOrderAction(
 export async function claimDelivery(tx: Tx, session: Session, orderId: string, at: Date) {
   if (session.role !== "driver") throw new CommandError("Hanya driver yang bisa mengambil tugas");
   const [profile] = await tx.select().from(s.driverProfiles).where(eq(s.driverProfiles.userId, session.userId));
-  if (!profile?.isOnline) throw new CommandError("Nyalakan Online dulu untuk mengambil tugas");
+  if (!profile?.isOnline) throw new CommandError("Nyalakan Siap antar dulu untuk mengambil tugas");
   const [order] = await tx.select().from(s.orders).where(eq(s.orders.id, orderId)).for("update");
   if (!order || order.status !== "awaiting_driver") throw new CommandError("Tugas ini sudah tidak tersedia");
   const taken = await tx.select({ id: s.deliveries.id }).from(s.deliveries).where(eq(s.deliveries.orderId, orderId));
