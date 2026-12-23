@@ -208,8 +208,15 @@ export function JajaninMark({ size = 40, className }: { size?: number; className
   );
 }
 
-/** SCRIPTA Team logo on its ink tile; the lime mark needs a dark ground. */
-export function ScriptaLogo({ size }: { size: number }) {
+/**
+ * SCRIPTA Team logo. On cream it sits on an ink tile, like every other boxed
+ * element here; on the ink bands (sidebar, closing, footer) the tile would
+ * vanish into the ground, so the lime mark stands alone at full size.
+ */
+export function ScriptaLogo({ size, bare = false }: { size: number; bare?: boolean }) {
+  if (bare) {
+    return <Image src="/scripta-logo.png" alt="SCRIPTA Team" width={size} height={size} className="shrink-0" />;
+  }
   return (
     <span
       className="inline-flex shrink-0 items-center justify-center rounded-sm bg-ink"

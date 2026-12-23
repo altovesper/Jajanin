@@ -194,7 +194,7 @@ export function Shell({ children }: { children: ReactNode }) {
             Pintasan: <Kbd className="!h-4 !border-sheet/30 !bg-transparent !text-sheet/60">G</Kbd> lalu huruf menu
           </p>
           <a href="https://scripta.web.id" className="mt-4 flex items-center gap-2.5 rounded-sm px-2 py-1.5 hover:bg-white/5">
-            <ScriptaLogo size={28} />
+            <ScriptaLogo size={24} bare />
             <span className="text-[12px] leading-4 text-sheet/70">
               Dibuat oleh
               <br />
