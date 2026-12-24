@@ -69,7 +69,7 @@ export default function GuidePage() {
           </Link>
         }
       />
-      <div className="max-w-[1180px] space-y-12 px-10 pb-20 pt-8 max-[1100px]:px-6 max-md:px-4">
+      <div className="max-w-[1560px] space-y-12 px-10 pb-20 pt-8 max-[1100px]:px-6 max-md:px-4">
         <section aria-labelledby="untuk-apa" className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-8 max-[1180px]:grid-cols-1">
           <div>
             <h2 id="untuk-apa" className="text-[24px] font-extrabold">
@@ -123,7 +123,7 @@ export default function GuidePage() {
         <section aria-labelledby="sehari" className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-8 max-[1180px]:grid-cols-1">
           <div>
             <h2 id="sehari" className="text-[24px] font-extrabold">
-              Satu pagi di SMA Contoh Nusantara
+              Satu pagi di SMA Negeri 12 Nusantara
             </h2>
             <ol className="mt-5 border-l-2 border-ink">
               {DAY.map(([time, text]) => (

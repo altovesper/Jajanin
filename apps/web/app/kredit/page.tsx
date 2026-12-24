@@ -15,7 +15,7 @@ export default function CreditsPage() {
   return (
     <div className="min-h-dvh">
       <header className="canopy">
-        <div className="mx-auto flex max-w-[1040px] items-center justify-between gap-4 px-8 py-4 max-[640px]:px-5">
+        <div className="wrap flex items-center justify-between gap-4 py-4">
           <Link href="/" className="flex items-center gap-2.5">
             <JajaninMark size={32} />
             <span className="font-display text-[21px] font-extrabold tracking-tight">Jajanin</span>
@@ -24,7 +24,7 @@ export default function CreditsPage() {
             Kembali ke halaman depan
           </Link>
         </div>
-        <div className="mx-auto max-w-[1040px] px-8 pb-10 pt-6 max-[640px]:px-5 max-[640px]:pb-7">
+        <div className="wrap pb-10 pt-6 max-[640px]:pb-7">
           <h1 className="text-[44px] font-extrabold leading-[1.08] max-[640px]:text-[30px]">Foto dan lisensi</h1>
           <p className="mt-3 max-w-[640px] text-[16.5px] leading-7 text-sheet/80">
             Jajanin adalah proyek contoh. Nama sekolah, booth, siswa, dan angka di dalamnya fiktif. Foto makanan dan ikon berasal dari karya orang lain
@@ -34,7 +34,7 @@ export default function CreditsPage() {
       </header>
       <div aria-hidden className="valance" />
 
-      <main className="mx-auto max-w-[1040px] space-y-10 px-8 pb-20 pt-10 max-[640px]:px-5 max-[640px]:pt-7">
+      <main className="wrap space-y-10 pb-20 pt-10 max-[640px]:pt-7">
         <section aria-labelledby="foto" className="panel p-7 max-[640px]:p-5">
           <h2 id="foto" className="text-[26px] font-extrabold">
             Foto makanan dan booth
@@ -51,7 +51,7 @@ export default function CreditsPage() {
             : boleh dipakai gratis, termasuk untuk proyek, tanpa wajib menyebut nama. Kami tetap menyebut setiap fotografer. Foto dipotong persegi untuk
             menu, dan versi lebar dari foto yang sama dipakai sebagai jendela booth. Tidak ada foto yang menampilkan wajah orang.
           </p>
-          <ul className="mt-6 grid grid-cols-2 gap-x-8 border-t border-ink/10 max-[720px]:grid-cols-1">
+          <ul className="mt-6 grid grid-cols-3 gap-x-8 border-t border-ink/10 max-[1200px]:grid-cols-2 max-[720px]:grid-cols-1">
             {PHOTO_CREDITS.map((c) => (
               <li key={c.profile} className="flex items-baseline justify-between gap-4 border-b border-ink/10 py-2.5 text-[14.5px]">
                 <a href={c.profile} className="font-semibold hover:text-chili-deep hover:underline">

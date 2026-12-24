@@ -2,7 +2,7 @@
 // school name is a placeholder that can be changed in one place.
 
 export const DEMO_SCHOOL = {
-  name: "SMA Contoh Nusantara",
+  name: "SMA Negeri 12 Nusantara",
   slug: "sma-contoh-nusantara",
   city: "Kota Contoh",
 };

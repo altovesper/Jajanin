@@ -239,7 +239,7 @@ function Device({ kind, label, who, children }: { kind: "phone" | "tablet"; labe
         <span className="truncate text-[12.5px] font-semibold">{who}</span>
       </figcaption>
       <div className={cx("border-[3px] border-ink bg-ink shadow-hard-lg max-md:rounded-none max-md:border-0 max-md:p-0 max-md:shadow-none", kind === "phone" ? "rounded-[30px] p-2" : "rounded-[22px] p-2.5")}>
-        <div className={cx("overflow-hidden bg-paper max-md:h-[calc(100dvh-150px)] max-md:rounded-none", kind === "phone" ? "h-[620px] rounded-[22px]" : "h-[620px] rounded-[14px]")}>
+        <div className={cx("overflow-hidden bg-paper max-md:h-[calc(100dvh-150px)] max-md:rounded-none", kind === "phone" ? "h-[690px] rounded-[22px]" : "h-[690px] rounded-[14px]")}>
           {kind === "phone" ? (
             <div className="flex h-full flex-col">
               <div className="flex h-6 shrink-0 items-center justify-between bg-sheet px-5 text-[11px] font-semibold max-md:hidden">

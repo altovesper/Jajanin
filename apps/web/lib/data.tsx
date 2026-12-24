@@ -8,7 +8,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useRef, useState }
 // the same schema, RLS policies and ledger triggers as production. Data is
 // kept in IndexedDB so changes survive a reload; bump the version when the
 // schema or seed changes.
-const DATA_DIR = "idb://jajanin-demo-v2";
+const DATA_DIR = "idb://jajanin-demo-v3";
 export const SCHOOL_SLUG = "sma-contoh-nusantara";
 
 let instance: Promise<Jajanin> | null = null;

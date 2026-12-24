@@ -15,6 +15,7 @@ import {
 } from "@jajanin/domain";
 import { AnimatePresence, motion } from "motion/react";
 import { Bike, CircleCheck, Footprints, MapPin, Timer, X } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, ErrorState, Kbd, Skeleton, StatusTag, cx } from "@/components/ui";
 import { type DemoMessage, chime, useDemoBus } from "@/lib/bus";
@@ -60,6 +61,8 @@ export function Board({ session, compact = false, onAction }: { session: Session
   const nextSlot = catalog.slots.find((s) => slotState(s, NOW_MINUTES).phase !== "over") ?? catalog.slots[0]!;
   const [slotId, setSlotId] = useState(nextSlot.id);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
+  // Inside the demo tablet each column pages instead of growing past the frame.
+  const [colPage, setColPage] = useState<Record<string, number>>({});
   // Orders that arrived or were touched while this screen was open stay on top of their column.
   const [pinned, setPinned] = useState<string[]>([]);
   const [rejecting, setRejecting] = useState<OrderView | null>(null);
@@ -158,6 +161,15 @@ export function Board({ session, compact = false, onAction }: { session: Session
   const state = slotState(slot, NOW_MINUTES);
   const portions = new Map<string, number>();
   for (const o of orders) if (boardColumn(o.status)) for (const i of o.items) portions.set(i.name, (portions.get(i.name) ?? 0) + i.qty);
+
+  const COMPACT_PAGE = 2;
+  const pageOf = (key: BoardColumn) => {
+    const all = byColumn[key];
+    if (!compact) return { rows: all, page: 0, pages: 1 };
+    const pages = Math.max(1, Math.ceil(all.length / COMPACT_PAGE));
+    const page = Math.min(colPage[key] ?? 0, pages - 1);
+    return { rows: all.slice(page * COMPACT_PAGE, page * COMPACT_PAGE + COMPACT_PAGE), page, pages };
+  };
 
   return (
     <div className={cx("flex flex-col", compact ? "gap-3" : "gap-6 max-md:gap-4")}>
@@ -283,7 +295,7 @@ export function Board({ session, compact = false, onAction }: { session: Session
             {!compact ? <p className="mb-3 mt-1.5 px-1 text-[12.5px] text-muted">{col.hint}</p> : <div className="h-2" />}
             <div className={cx(compact ? "space-y-2" : "space-y-3")}>
               <AnimatePresence initial={false}>
-                {byColumn[col.key].map((o) => (
+                {pageOf(col.key).rows.map((o) => (
                   <motion.div
                     key={o.id}
                     layout
@@ -309,6 +321,31 @@ export function Board({ session, compact = false, onAction }: { session: Session
                 <p className={cx("rounded-sm border-2 border-dashed border-ink/20 text-center text-muted", compact ? "px-2 py-4 text-[12px]" : "px-3 py-8 text-[13.5px]")}>
                   {col.key === "new" ? "Belum ada pesanan baru." : col.key === "preparing" ? "Dapur sedang lowong." : "Belum ada yang siap."}
                 </p>
+              ) : null}
+              {compact && pageOf(col.key).pages > 1 ? (
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <button
+                    type="button"
+                    aria-label={`${col.title}: halaman sebelumnya`}
+                    disabled={pageOf(col.key).page === 0}
+                    onClick={() => setColPage((p) => ({ ...p, [col.key]: pageOf(col.key).page - 1 }))}
+                    className="flex size-8 items-center justify-center rounded-sm border-2 border-ink bg-sheet disabled:border-ink/20 disabled:text-ink/30"
+                  >
+                    <ChevronLeft size={16} aria-hidden />
+                  </button>
+                  <span className="tabular text-[12px] font-semibold text-muted">
+                    {pageOf(col.key).page + 1}/{pageOf(col.key).pages}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`${col.title}: halaman berikutnya`}
+                    disabled={pageOf(col.key).page >= pageOf(col.key).pages - 1}
+                    onClick={() => setColPage((p) => ({ ...p, [col.key]: pageOf(col.key).page + 1 }))}
+                    className="flex size-8 items-center justify-center rounded-sm border-2 border-ink bg-sheet disabled:border-ink/20 disabled:text-ink/30"
+                  >
+                    <ChevronRight size={16} aria-hidden />
+                  </button>
+                </div>
               ) : null}
             </div>
           </section>

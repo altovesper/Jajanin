@@ -299,7 +299,7 @@ function ProofReceipt({ topup }: { topup: TopupView }) {
       </div>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] content-start gap-x-4 gap-y-1 text-[13.5px]">
         <dt className="text-muted">Penerima</dt>
-        <dd className="truncate font-semibold">Kantin SMA Contoh Nusantara</dd>
+        <dd className="truncate font-semibold">Kantin SMA Negeri 12 Nusantara</dd>
         <dt className="text-muted">Nominal</dt>
         <dd className="tabular font-semibold">{formatRupiah(topup.amountCoins * COIN_VALUE_IDR)}</dd>
         <dt className="text-muted">Catatan</dt>

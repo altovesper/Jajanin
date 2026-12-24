@@ -52,7 +52,19 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
           {item.count}
         </span>
       ) : item.keys ? (
-        <span className="hidden font-mono text-[10.5px] text-sheet/40 group-hover:inline">{item.keys}</span>
+        <span aria-hidden className={cx("gap-1", active ? "flex" : "hidden group-hover:flex group-focus-visible:flex")}>
+          {item.keys.split(" ").map((k, i) => (
+            <span
+              key={i}
+              className={cx(
+                "flex h-[18px] min-w-[18px] items-center justify-center rounded-[3px] border px-1 font-mono text-[10.5px] font-medium leading-none",
+                active ? "border-ink/35 text-ink/70" : "border-sheet/25 text-sheet/60",
+              )}
+            >
+              {k}
+            </span>
+          ))}
+        </span>
       ) : null}
     </Link>
   );
@@ -133,7 +145,7 @@ export function Shell({ children }: { children: ReactNode }) {
           value={booth.id}
           onChange={(e) => setBoothId(e.target.value)}
           className={cx(
-            "h-8 min-w-0 flex-1 cursor-pointer truncate bg-transparent text-[13.5px] font-semibold outline-none [&>option]:text-ink",
+            "h-8 min-w-0 flex-1 cursor-pointer truncate bg-transparent text-[13.5px] font-semibold outline-none [&_optgroup]:bg-sheet [&_optgroup]:text-muted [&_option]:bg-sheet [&_option]:text-ink",
             dark ? "text-sheet" : "text-ink",
           )}
         >
