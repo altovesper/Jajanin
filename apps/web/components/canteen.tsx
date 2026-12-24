@@ -1,8 +1,10 @@
 "use client";
 
 import { formatTime, slotLoad, toMinutes } from "@jajanin/domain";
-import { useEffect, useRef } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { cx } from "@/components/ui";
+import { NOW_MINUTES, demoAt } from "@/lib/clock";
 
 // The canteen drawn from data: a row of kiosks under the canopy, each with
 // its dish in the window, today's slips clipped on a string and a plank
@@ -24,7 +26,7 @@ const SLIPS_SHOWN = 6;
  * One kiosk front. Sizes are fixed so the row reads as a street, not a grid
  * of cards; `hero` draws them larger on the landing page.
  */
-function KioskFront({ k, selected, hero, onSelect }: { k: Kiosk; selected: boolean; hero: boolean; onSelect?: () => void }) {
+function KioskFront({ k, selected, hero, index, onSelect }: { k: Kiosk; selected: boolean; hero: boolean; index: number; onSelect?: () => void }) {
   const load = slotLoad(k.active, k.max);
   const full = load.level === "full";
   const w = hero ? 196 : 164;
@@ -39,20 +41,26 @@ function KioskFront({ k, selected, hero, onSelect }: { k: Kiosk; selected: boole
       className={cx("group relative flex shrink-0 flex-col items-stretch text-left outline-offset-4", onSelect && "cursor-pointer")}
       style={{ width: w }}
     >
-      {/* Signboard on two strings. */}
-      <span aria-hidden className="relative mx-auto flex h-5 w-[70%] justify-between">
-        <span className="h-full w-[2px] bg-ink/50" />
-        <span className="h-full w-[2px] bg-ink/50" />
+      {/* Signboard hung from the awning above on two strings; it swings a
+          little when pointed at. */}
+      <span aria-hidden className={cx("relative z-10 mx-1.5", hero && "hang-in")} style={hero ? { animationDelay: `${120 + index * 70}ms` } : undefined}>
+      <span className="sway flex flex-col items-stretch">
+      <span className={cx("relative mx-auto flex w-[64%] justify-between", hero ? "h-9" : "h-7")}>
+        <span className="h-full w-[2px] bg-ink/60" />
+        <span className="h-full w-[2px] bg-ink/60" />
+        <span className="absolute -left-[3px] -top-[2px] size-[8px] rounded-[2px] border-2 border-ink bg-sun" />
+        <span className="absolute -right-[3px] -top-[2px] size-[8px] rounded-[2px] border-2 border-ink bg-sun" />
       </span>
       <span
-        aria-hidden
         className={cx(
-          "signage relative z-10 mx-1.5 flex items-center justify-center rounded-[3px] border-2 border-ink px-2 text-center leading-[1.05] shadow-hard-sm transition-colors",
+          "signage relative flex items-center justify-center rounded-[3px] border-2 border-ink px-2 text-center leading-[1.05] shadow-hard-sm transition-colors",
           hero ? "h-[46px] text-[17px]" : "h-[40px] text-[15px]",
           selected ? "bg-sun" : "bg-sheet group-hover:bg-sun-soft",
         )}
       >
         <span className="line-clamp-2">{k.name}</span>
+      </span>
+      </span>
       </span>
 
       {/* Window with the dish, slips clipped along the top. */}
@@ -137,22 +145,53 @@ export function KioskRow({
   className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
+  const measure = useCallback(() => {
+    const el = box.current;
+    if (!el) return;
+    setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 });
+  }, []);
   useEffect(() => {
     const el = box.current;
     const sel = el?.querySelector<HTMLElement>("[data-selected]");
-    if (!el || !sel || el.scrollWidth <= el.clientWidth) return;
-    el.scrollTo({ left: sel.offsetLeft + sel.offsetWidth / 2 - el.clientWidth / 2, behavior: "smooth" });
-  }, [selectedId]);
+    if (el && sel && el.scrollWidth > el.clientWidth) {
+      el.scrollTo({ left: sel.offsetLeft + sel.offsetWidth / 2 - el.clientWidth / 2, behavior: "smooth" });
+    }
+    measure();
+  }, [selectedId, measure]);
+  useEffect(() => {
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
+  const step = (dir: 1 | -1) => box.current?.scrollBy({ left: dir * box.current.clientWidth * 0.7, behavior: "smooth" });
+  const arrow = "absolute top-1/2 z-20 flex size-11 -translate-y-1/2 items-center justify-center rounded-sm border-2 border-ink bg-sun text-ink shadow-hard-sm transition-opacity hover:bg-sun-soft max-md:hidden";
   return (
     <figure className={cx("relative", className)}>
-      <div ref={box} className="no-scrollbar overflow-x-auto overscroll-x-contain">
-        <div className="flex w-max items-end gap-3 px-10 max-[1100px]:px-6 max-md:px-4">
-          {kiosks.map((k) => (
-            <KioskFront key={k.id} k={k} hero={hero} selected={k.id === selectedId} {...(onSelect ? { onSelect: () => onSelect(k.id) } : {})} />
-          ))}
+      <div className="relative">
+        <div
+          ref={box}
+          onScroll={measure}
+          className={cx(
+            "no-scrollbar overflow-x-auto overscroll-x-contain",
+            !edge.start && !edge.end && "fade-x",
+            edge.start && !edge.end && "[mask-image:linear-gradient(to_right,#000_calc(100%-56px),transparent)]",
+            !edge.start && edge.end && "[mask-image:linear-gradient(to_right,transparent,#000_56px)]",
+          )}
+        >
+          <div className="flex w-max items-start gap-3 px-[clamp(20px,5vw,96px)]">
+            {kiosks.map((k, i) => (
+              <KioskFront key={k.id} k={k} index={i} hero={hero} selected={k.id === selectedId} {...(onSelect ? { onSelect: () => onSelect(k.id) } : {})} />
+            ))}
+          </div>
         </div>
+        <button type="button" aria-label="Geser ke booth sebelumnya" onClick={() => step(-1)} className={cx(arrow, "left-4", edge.start && "pointer-events-none opacity-0")}>
+          <ChevronLeft size={20} aria-hidden />
+        </button>
+        <button type="button" aria-label="Geser ke booth berikutnya" onClick={() => step(1)} className={cx(arrow, "right-4", edge.end && "pointer-events-none opacity-0")}>
+          <ChevronRight size={20} aria-hidden />
+        </button>
       </div>
-      {caption ? <figcaption className="mt-3 max-w-[820px] px-10 text-[13.5px] leading-5 text-muted max-[1100px]:px-6 max-md:px-4">{caption}</figcaption> : null}
+      {caption ? <figcaption className="mt-3 max-w-[900px] px-[clamp(20px,5vw,96px)] text-[13.5px] leading-5 text-muted">{caption}</figcaption> : null}
     </figure>
   );
 }
@@ -166,10 +205,13 @@ export function SchoolClock({
   cutoff,
   bell,
   size = 132,
+  seconds,
   className,
 }: {
   /** Minutes since midnight. */
   now: number;
+  /** Seconds past the minute; draws a second hand when given. */
+  seconds?: number;
   cutoff: number;
   bell: string;
   size?: number;
@@ -192,6 +234,9 @@ export function SchoolClock({
     return `M${x0} ${y0}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`;
   };
   const hourDeg = (((now / 60) % 12) / 12) * 360;
+  const secDeg = seconds === undefined ? null : (seconds % 60) * 6;
+  const [sx, sy] = pt(secDeg ?? 0, 46);
+  const [tx, ty] = pt((secDeg ?? 0) + 180, 10);
   const minDeg = minuteAngle(now);
   const [hx, hy] = pt(hourDeg, 27);
   const [mx, my] = pt(minDeg, 40);
@@ -216,7 +261,53 @@ export function SchoolClock({
       })}
       <line x1={c} y1={c} x2={hx} y2={hy} stroke="#141F38" strokeWidth="5" strokeLinecap="round" />
       <line x1={c} y1={c} x2={mx} y2={my} stroke="#141F38" strokeWidth="3" strokeLinecap="round" />
+      {secDeg !== null ? <line x1={tx} y1={ty} x2={sx} y2={sy} stroke="#E4572E" strokeWidth="1.6" strokeLinecap="round" /> : null}
       <circle cx={c} cy={c} r="4.5" fill="#E4572E" stroke="#141F38" strokeWidth="2" />
     </svg>
   );
+}
+
+/**
+ * The demo clock in seconds since midnight. It starts at the fixed demo time
+ * so server and browser render the same first frame, then ticks with real
+ * seconds (capped in demoAt, so it never crosses the cutoff).
+ */
+export function useDemoSeconds(): number {
+  const [secs, setSecs] = useState(NOW_MINUTES * 60);
+  useEffect(() => {
+    const tick = () => {
+      const d = demoAt();
+      const wib = new Date(d.getTime() + 7 * 3600_000);
+      setSecs(wib.getUTCHours() * 3600 + wib.getUTCMinutes() * 60 + wib.getUTCSeconds());
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  return secs;
+}
+
+/** SchoolClock that runs: the hands and the sun arc move every second. */
+export function LiveSchoolClock(props: { cutoff: number; bell: string; size?: number; className?: string }) {
+  const secs = useDemoSeconds();
+  return <SchoolClock {...props} now={secs / 60} seconds={secs % 60} />;
+}
+
+/** "17.42" style countdown to a minute-of-day, ticking every second. */
+export function TimeLeft({ to, className }: { to: number; className?: string }) {
+  const secs = useDemoSeconds();
+  const left = Math.max(0, to * 60 - secs);
+  const m = Math.floor(left / 60);
+  const sec = left % 60;
+  return (
+    <span className={cx("tabular", className)} aria-live="off">
+      {m} menit {String(sec).padStart(2, "0")} detik
+    </span>
+  );
+}
+
+/** The current demo time as "09.12", ticking. */
+export function NowText({ className }: { className?: string }) {
+  const secs = useDemoSeconds();
+  return <span className={cx("tabular", className)}>{formatTime(Math.floor(secs / 60))}</span>;
 }

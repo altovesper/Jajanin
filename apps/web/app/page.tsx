@@ -1,9 +1,9 @@
 import { formatCoins, formatNumber, formatPercent, formatTime, toMinutes } from "@jajanin/domain";
-import { ArrowRight, Database, KeyRound, Landmark, MonitorSmartphone, ShieldCheck, Smartphone, Tablet } from "lucide-react";
+import { Database, KeyRound, Landmark, MonitorSmartphone, ShieldCheck, Smartphone, Tablet } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { KioskRow, SchoolClock } from "@/components/canteen";
+import { KioskRow, LiveSchoolClock, NowText, TimeLeft } from "@/components/canteen";
 import { LedgerToy, SlotClock } from "@/components/landing/proof";
 import { NOW_MINUTES } from "@/lib/clock";
 import { JajaninMark, ScriptaLogo, buttonClass, cx } from "@/components/ui";
@@ -25,7 +25,7 @@ export default function Landing() {
 }
 
 function Container({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("mx-auto w-full max-w-[1200px] px-8 max-[640px]:px-5", className)}>{children}</div>;
+  return <div className={cx("wrap", className)}>{children}</div>;
 }
 
 function Nav() {
@@ -57,25 +57,24 @@ function Nav() {
 }
 
 function Hero({ d }: { d: ReturnType<typeof loadLandingData> }) {
-  const left = d.slotOne.cutoff - NOW_MINUTES;
   return (
     <section>
       <div className="canopy">
         <Container className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-center gap-12 pb-16 pt-16 max-[1000px]:grid-cols-1 max-[1000px]:gap-10 max-[640px]:pb-10 max-[640px]:pt-10">
           <div>
             <p className="text-[15px] font-semibold text-sun">
-              {d.schoolName}, Senin pukul {formatTime(NOW_MINUTES)}. Bel {d.slotOne.name} berbunyi {formatTime(toMinutes(d.slotOne.startsAt))}.
+              {d.schoolName}, Senin pukul <NowText />. Bel {d.slotOne.name} berbunyi {formatTime(toMinutes(d.slotOne.startsAt))}.
             </p>
-            <h1 className="mt-4 text-[66px] font-extrabold leading-[1.0] tracking-[-0.025em] max-[640px]:text-[42px]">
+            <h1 className="mt-4 text-[clamp(42px,4.7vw,92px)] font-extrabold leading-[1.0] tracking-[-0.025em]">
               Pesan di jam pelajaran, ambil saat istirahat.
             </h1>
-            <p className="mt-6 max-w-[540px] text-[18px] leading-8 text-sheet/80 max-[640px]:text-[16.5px] max-[640px]:leading-7">
+            <p className="mt-6 max-w-[600px] text-[clamp(16.5px,1.15vw,20px)] leading-[1.7] text-sheet/80 max-[640px]:text-[16.5px] max-[640px]:leading-7">
               Istirahat cuma 20 menit, separuhnya habis mengantre di booth yang sama. Jajanin memindahkan antrean ke sebelum bel: pesan dari ponsel,
               bayar dengan koin sekolah, ambil di booth atau diantar teman ke kelas.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/demo" className={buttonClass("primary", "lg")}>
-                <MonitorSmartphone size={18} aria-hidden /> Coba Mode Demo 3 Layar
+              <Link href="/demo" className={buttonClass("primary", "lg", "!bg-[#BD421B] hover:!bg-[#A93A16] !text-[#FFF1DE] text-[17px] font-bold")}>
+                <MonitorSmartphone size={19} aria-hidden /> Coba Mode Demo 3 Layar
               </Link>
               <Link href="/app/booth" className={buttonClass("secondary", "lg")}>
                 Buka konsol booth
@@ -84,10 +83,10 @@ function Hero({ d }: { d: ReturnType<typeof loadLandingData> }) {
             <p className="mt-4 text-[13.5px] text-sheet/60">Berjalan langsung di browser. Tanpa daftar, tanpa unduh.</p>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[440px] pb-6 max-[1000px]:max-w-[400px]">
-            <SchoolClock now={NOW_MINUTES} cutoff={d.slotOne.cutoff} bell={d.slotOne.startsAt} size={300} className="mx-auto h-auto w-[300px] max-[640px]:w-[230px]" />
+          <div className="relative mx-auto w-full max-w-[520px] pb-6 max-[1000px]:max-w-[400px]">
+            <LiveSchoolClock cutoff={d.slotOne.cutoff} bell={d.slotOne.startsAt} size={300} className="mx-auto h-auto w-[clamp(230px,21vw,360px)]" />
             <p className="mt-6 max-w-[200px] text-[14px] leading-6 text-sheet/75 max-[640px]:mx-auto max-[640px]:max-w-[300px] max-[640px]:text-center">
-              <span className="font-semibold text-sun">Kuning</span>: sisa waktu memesan, {left} menit lagi. <span className="font-semibold text-[#ff8a63]">Oranye</span>: dapur memasak sampai bel.
+              <span className="font-semibold text-sun">Kuning</span>: sisa waktu memesan, <TimeLeft to={d.slotOne.cutoff} className="font-semibold text-sheet" /> lagi. <span className="font-semibold text-[#ff8a63]">Oranye</span>: dapur memasak sampai bel.
             </p>
             <Ticket />
           </div>
@@ -96,7 +95,7 @@ function Hero({ d }: { d: ReturnType<typeof loadLandingData> }) {
       <div aria-hidden className="valance" />
       <KioskRow
         hero
-        className="mx-auto max-w-[1440px] pt-8"
+        className="pt-0"
         kiosks={d.kiosks}
         caption={`Lorong kantin ${d.schoolName} pukul ${formatTime(NOW_MINUTES)}. Kertas di jendela adalah pesanan ${d.slotOne.name} yang sudah masuk; papan Penuh dipasang begitu kuota dapur habis. Geser untuk melihat ${d.booths} booth.`}
       />
@@ -107,7 +106,7 @@ function Hero({ d }: { d: ReturnType<typeof loadLandingData> }) {
 /** The order ticket from the buyer's phone, pinned beside the clock. */
 function Ticket() {
   return (
-    <div className="slip absolute -right-4 bottom-[-12px] w-[214px] rotate-[4deg] p-4 pt-5 text-ink max-[1000px]:right-0 max-[640px]:static max-[640px]:mx-auto max-[640px]:mt-6 max-[640px]:w-[240px] max-[640px]:rotate-[-2deg]" aria-hidden>
+    <div className="slip pin-in absolute -right-4 bottom-[-12px] w-[214px] rotate-[4deg] p-4 pt-5 text-ink max-[1000px]:right-0 max-[640px]:static max-[640px]:mx-auto max-[640px]:mt-6 max-[640px]:w-[240px] max-[640px]:rotate-[-2deg]" aria-hidden>
       <span className="absolute inset-x-3 top-[7px] border-t-2 border-dotted border-ink/25" />
       <p className="text-[12.5px] font-semibold text-muted">Istirahat 1, antar ke kelas</p>
       <p className="mt-1 font-display text-[17px] font-extrabold leading-5">Roti Bakar 88</p>
@@ -360,46 +359,78 @@ function Rule({ icon: Icon, title, body, code }: { icon: typeof Smartphone; titl
 }
 
 function Closing() {
+  const cols: [string, [string, string][]][] = [
+    ["Coba", [["/demo", "Mode Demo 3 Layar"], ["/app/booth", "Konsol booth"], ["/app/admin", "Konsol admin"]]],
+    ["Pelajari", [["#fitur", "Fitur"], ["#cara-kerja", "Cara kerja"], ["/app/panduan", "Panduan"]]],
+    ["Tentang", [["/kredit", "Foto dan lisensi"], ["https://scripta.web.id", "scripta.web.id"]]],
+  ];
   return (
-    <footer className="canopy">
+    <footer className="canopy relative">
       <div aria-hidden className="valance rotate-180" />
-      <Container className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-10 py-20 max-[900px]:grid-cols-1">
-        <div>
-          <div className="flex items-center gap-4">
-            <ScriptaLogo size={44} bare />
-            <p className="text-[15px] font-semibold text-sun">Proyek contoh oleh SCRIPTA Team</p>
+      <Container className="pb-12 pt-16 max-[640px]:pt-12">
+        <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-end gap-12 border-b border-sheet/15 pb-14 max-[1000px]:grid-cols-1 max-[1000px]:gap-8">
+          <div>
+            <p className="flex items-center gap-3 text-[15px] font-semibold text-sun">
+              <ScriptaLogo size={40} /> Proyek contoh oleh SCRIPTA Team
+            </p>
+            <h2 className="mt-5 max-w-[760px] text-[clamp(30px,3.2vw,54px)] font-extrabold leading-[1.08] tracking-[-0.015em]">
+              Dari riset, model data, sampai aplikasi web dan ponsel yang bisa dicoba.
+            </h2>
           </div>
-          <h2 className="mt-6 max-w-[640px] text-[40px] font-extrabold leading-[1.1] max-[640px]:text-[30px]">
-            Dari riset, model data, sampai aplikasi web dan ponsel yang bisa dicoba.
-          </h2>
-          <p className="mt-4 max-w-[560px] text-[16px] leading-7 text-sheet/70">
-            Jajanin dirancang dan dibangun oleh SCRIPTA Team. Punya masalah serupa di sekolah, kantor, atau usahamu? Ceritakan ke kami.
-          </p>
+          <div className="min-[1001px]:justify-self-end min-[1001px]:text-right">
+            <p className="max-w-[460px] text-[16px] leading-7 text-sheet/75 min-[1001px]:ml-auto">
+              Punya masalah serupa di sekolah, kantor, atau usahamu? Ceritakan ke kami, kami bantu dari riset sampai aplikasi jadi.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3 min-[1001px]:justify-end">
+              <a href="https://scripta.web.id" className={buttonClass("sun", "lg")}>
+                Hubungi SCRIPTA
+              </a>
+              <Link href="/demo" className={buttonClass("secondary", "lg", "!border-sheet/40 !bg-transparent !text-sheet hover:!bg-white/10")}>
+                Coba demo
+              </Link>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-3">
-          <a href="https://scripta.web.id" className={buttonClass("sun", "lg")}>
-            Hubungi SCRIPTA <ArrowRight size={17} aria-hidden />
-          </a>
-          <Link href="/app/panduan" className={buttonClass("secondary", "lg", "!bg-transparent !text-sheet !border-sheet/40")}>
-            Baca panduan
-          </Link>
-        </div>
-      </Container>
-      <div className="border-t-2 border-sheet/15">
-        <Container className="flex flex-wrap items-center justify-between gap-4 py-5 text-[13px] text-sheet/60">
-          <span className="flex items-center gap-2.5">
-            <JajaninMark size={24} /> Jajanin
-          </span>
-          <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Link href="/kredit" className="hover:text-sheet">
-              Foto dan lisensi
+
+        <div className="grid grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,0.5fr))] gap-10 pt-10 max-[900px]:grid-cols-3 max-[640px]:grid-cols-2 max-[640px]:gap-8">
+          <div className="max-[900px]:col-span-full">
+            <Link href="/" className="flex items-center gap-2.5">
+              <JajaninMark size={34} />
+              <span className="font-display text-[22px] font-extrabold">Jajanin</span>
             </Link>
-            <a href="https://scripta.web.id" className="flex items-center gap-2.5 hover:text-sheet">
-              <ScriptaLogo size={20} bare /> SCRIPTA Team, scripta.web.id
-            </a>
-          </span>
-        </Container>
-      </div>
+            <p className="mt-3 max-w-[340px] text-[14px] leading-6 text-sheet/60">
+              Pesan di jam pelajaran, ambil saat istirahat. Sekolah, booth, siswa, dan angka di halaman ini fiktif.
+            </p>
+          </div>
+          {cols.map(([title, links]) => (
+            <nav key={title} aria-label={title}>
+              <p className="text-[13px] font-semibold text-sheet/45">{title}</p>
+              <ul className="mt-3 space-y-2.5 text-[14.5px]">
+                {links.map(([href, label]) => (
+                  <li key={href}>
+                    {href.startsWith("http") || href.startsWith("#") ? (
+                      <a href={href} className="text-sheet/85 hover:text-sun">
+                        {label}
+                      </a>
+                    ) : (
+                      <Link href={href} className="text-sheet/85 hover:text-sun">
+                        {label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+
+        <p className="mt-12 flex flex-wrap items-center justify-between gap-3 text-[13px] text-sheet/50">
+          <span>Proyek portofolio, Desember 2026. Tidak ada pembayaran atau data sungguhan.</span>
+          <a href="https://scripta.web.id" className="flex items-center gap-2 hover:text-sheet">
+            <ScriptaLogo size={22} /> Dibuat oleh SCRIPTA Team
+          </a>
+        </p>
+      </Container>
     </footer>
   );
 }

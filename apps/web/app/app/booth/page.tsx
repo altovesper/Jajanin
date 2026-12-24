@@ -3,7 +3,7 @@
 import { loadSlotLoads } from "@jajanin/db";
 import { cutoffMinutes, formatTime, slotState } from "@jajanin/domain";
 import { Board } from "@/components/board";
-import { type Kiosk, KioskRow, SchoolClock } from "@/components/canteen";
+import { type Kiosk, KioskRow, LiveSchoolClock, NowText, TimeLeft } from "@/components/canteen";
 import { PageHead } from "@/components/shell";
 import { Kbd } from "@/components/ui";
 import { useBooth } from "@/lib/booth";
@@ -38,12 +38,12 @@ export default function BoardPage() {
         }
         aside={
           <div className="flex items-center gap-4 max-md:gap-2.5">
-            <SchoolClock now={NOW_MINUTES} cutoff={cutoffMinutes(slot)} bell={slot.startsAt} size={96} className="shrink-0 max-md:size-9" />
+            <LiveSchoolClock cutoff={cutoffMinutes(slot)} bell={slot.startsAt} size={96} className="shrink-0 max-md:size-9" />
             <div className="max-md:flex max-md:flex-wrap max-md:items-baseline max-md:gap-x-2">
-              <p className="text-[13px] text-sheet/60 max-md:hidden">Sekarang {formatTime(NOW_MINUTES)} WIB</p>
+              <p className="text-[13px] text-sheet/60 max-md:hidden">Sekarang <NowText /> WIB</p>
               <p className="font-display text-[22px] font-extrabold leading-7 text-sun max-md:text-[16px] max-md:leading-5">{state.headline}</p>
               <p className="text-[14px] text-sheet/80 max-md:text-[13px]">
-                {state.detail}, bel {slot.name} {formatTime(slot.startsAt)}
+                {state.phase === "open" || state.phase === "closing_soon" ? <><TimeLeft to={cutoffMinutes(slot)} /> lagi</> : state.detail}, bel {slot.name} {formatTime(slot.startsAt)}
               </p>
             </div>
           </div>
@@ -51,7 +51,7 @@ export default function BoardPage() {
         below={
           loads.status === "ready" ? (
             <KioskRow
-              className="pt-6"
+              className="pt-0"
               kiosks={kiosks}
               selectedId={booth.id}
               onSelect={setBoothId}
