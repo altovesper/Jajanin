@@ -73,10 +73,10 @@ function Hero({ d }: { d: ReturnType<typeof loadLandingData> }) {
               bayar dengan koin sekolah, ambil di booth atau diantar teman ke kelas.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/demo" className={buttonClass("primary", "lg", "!bg-[#BD421B] hover:!bg-[#A93A16] !text-[#FFF1DE] text-[17px] font-bold")}>
+              <Link href="/demo" className={buttonClass("sun", "lg", "text-[17px] font-bold !shadow-[4px_4px_0_#E4572E] hover:!shadow-[2px_2px_0_#E4572E] hover:translate-x-[2px] hover:translate-y-[2px]")}>
                 <MonitorSmartphone size={19} aria-hidden /> Coba Mode Demo 3 Layar
               </Link>
-              <Link href="/app/booth" className={buttonClass("secondary", "lg")}>
+              <Link href="/app/booth" className={buttonClass("secondary", "lg", "!border-sheet/45 !bg-transparent !text-sheet hover:!border-sheet hover:!bg-white/10")}>
                 Buka konsol booth
               </Link>
             </div>
