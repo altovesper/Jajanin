@@ -362,7 +362,7 @@ function Closing() {
       <Container className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-10 py-20 max-[900px]:grid-cols-1">
         <div>
           <div className="flex items-center gap-4">
-            <ScriptaLogo size={56} />
+            <ScriptaLogo size={44} bare />
             <p className="label-mono !text-sun">Proyek SCRIPTA Team</p>
           </div>
           <h2 className="mt-6 max-w-[640px] text-[40px] font-extrabold leading-[1.1]">
@@ -387,7 +387,7 @@ function Closing() {
             <JajaninMark size={24} /> Jajanin
           </span>
           <span className="flex items-center gap-2.5">
-            <ScriptaLogo size={24} /> SCRIPTA Team ·{" "}
+            <ScriptaLogo size={20} bare /> SCRIPTA Team ·{" "}
             <a href="https://scripta.web.id" className="hover:text-sheet">
               scripta.web.id
             </a>
