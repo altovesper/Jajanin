@@ -66,7 +66,7 @@ Yang bergerak memakai ponsel, yang bekerja di konter memakai web. Keduanya memak
     <td width="50%"><img src="docs/readme/web-demo.jpg" alt="Mode Demo 3 Layar" /></td>
   </tr>
   <tr>
-    <td align="center"><sub>Landing dengan cerita produk dan demo aturan</sub></td>
+    <td align="center"><sub>Landing: jam dinding sekolah dan lorong kantin dari data contoh</sub></td>
     <td align="center"><sub>Mode Demo 3 Layar: pembeli, booth, dan driver sekaligus</sub></td>
   </tr>
   <tr>
@@ -74,8 +74,25 @@ Yang bergerak memakai ponsel, yang bekerja di konter memakai web. Keduanya memak
     <td width="50%"><img src="docs/readme/web-buku-besar.jpg" alt="Buku besar koin" /></td>
   </tr>
   <tr>
-    <td align="center"><sub>Papan pesanan booth dengan beban slot</sub></td>
+    <td align="center"><sub>Papan pesanan booth: slip pesanan dan deretan booth</sub></td>
     <td align="center"><sub>Buku besar koin di konsol admin</sub></td>
+  </tr>
+</table>
+
+Konsol web juga rapi di ponsel: tab bawah untuk layar yang sering dipakai, daftar kartu untuk tabel, dan satu kolom papan pada satu waktu.
+
+<table>
+  <tr>
+    <td width="25%"><img src="docs/readme/web-ponsel-landing.jpg" alt="Landing di ponsel" /></td>
+    <td width="25%"><img src="docs/readme/web-ponsel-papan.jpg" alt="Papan pesanan di ponsel" /></td>
+    <td width="25%"><img src="docs/readme/web-ponsel-isi-ulang.jpg" alt="Isi ulang koin di ponsel" /></td>
+    <td width="25%"><img src="docs/readme/web-ponsel-demo.jpg" alt="Mode Demo di ponsel" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Landing</sub></td>
+    <td align="center"><sub>Papan pesanan</sub></td>
+    <td align="center"><sub>Validasi isi ulang</sub></td>
+    <td align="center"><sub>Mode Demo, satu layar per orang</sub></td>
   </tr>
 </table>
 
@@ -157,7 +174,7 @@ docs/             riset, ERD, fondasi, validasi, brand, showcase
 | [docs/ERD.md](docs/ERD.md) | Model data dan aturan integritas |
 | [docs/FONDASI.md](docs/FONDASI.md) | Persona, alur, bahasa, dan base design |
 | [docs/VALIDASI.md](docs/VALIDASI.md) | Validasi awal terhadap produk sejenis |
-| [docs/brand/](docs/brand/README.md) | Logo, ikon aplikasi, warna, sumber foto menu |
+| [docs/brand/](docs/brand/README.md) | Logo, ikon aplikasi, warna, dunia visual, sumber foto menu |
 | [docs/showcase/](docs/showcase/README.md) | Tangkapan layar asli web dan mobile |
 
 ## Dibuat oleh
