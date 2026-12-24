@@ -40,8 +40,8 @@ Semua layar web diambil dari satu tempat: lorong kantin sekolah sekitar pukul 09
 - **Atap.** Pita kepala berwarna tinta dengan pola doodle makanan krem yang sangat tipis (`public/pattern-canopy.svg`), seperti kanopi booth.
 - **Tirai bergerigi.** Tepi kanopi bergaris cabai dan krem (`public/valance.svg`) yang mengalir ke isi halaman. Dipakai sekali per layar, di bawah kepala.
 - **Dinding ubin.** Latar isi `#E3ECE7` dengan nat putih tiap 36 px, warna tenang yang bukan krem bawaan dan bukan putih polos.
-- **Deretan booth.** Dibangun dari data: foto sampul booth di jendela, slip pesanan dijepit di tali (satu slip per pesanan aktif), papan "Penuh" saat kuota habis, dan meteran beban di meja konter. Booth yang dipilih memakai papan nama kuning matahari.
-- **Jam dinding sekolah.** Busur kuning dari sekarang sampai pemesanan ditutup, busur cabai sampai bel. Dipakai di landing dan papan pesanan.
+- **Deretan booth.** Dibangun dari data: foto sampul booth di jendela, slip pesanan dijepit di tali (satu slip per pesanan aktif), papan "Penuh" saat kuota habis, dan meteran beban di meja konter. Papan nama menggantung dari tirai di atasnya dan berayun sedikit saat disorot; booth yang dipilih memakai papan kuning matahari. Ujung deretan memudar, tidak terpotong.
+- **Jam dinding sekolah.** Busur kuning dari sekarang sampai pemesanan ditutup, busur cabai sampai bel. Jam berdetak per detik dari waktu demo 09.12 dengan hitung mundur menit-detik. Dipakai di landing dan papan pesanan.
 - **Slip pesanan.** Kartu pesanan berbentuk kertas pesanan dengan garis sobek titik-titik dan kode serah berhuruf papan nama (Bricolage Grotesque lebar 75).
 
 Bayangan keras hanya untuk benda fisik (slip, papan nama, tombol). Panel data memakai bayangan lembut agar halaman padat tetap tenang.
