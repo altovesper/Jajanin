@@ -1,5 +1,5 @@
 import { DEMO_DATE, MemoryDb, generateSeed } from "@jajanin/db/memory";
-import { REFUNDED } from "@jajanin/domain";
+import { REFUNDED, cutoffMinutes } from "@jajanin/domain";
 
 // Every number on the landing page is computed from the same seed the app
 // runs on, at build time, so the page and the app can never disagree.
@@ -19,6 +19,9 @@ export interface LandingData {
   medianReadyMinutes: number;
   drivers: number;
   topBooth: { name: string; orders: number };
+  /** Every booth with its load for the first break today, for the kiosk row. */
+  kiosks: { id: string; name: string; kind: "food" | "drink"; photo: string | null; active: number; max: number }[];
+  slotOne: { name: string; startsAt: string; cutoff: number };
 }
 
 export function loadLandingData(): LandingData {
@@ -45,6 +48,8 @@ export function loadLandingData(): LandingData {
   readyMinutes.sort((a, b) => a - b);
 
   const entries = mine(rows.ledgerEntries);
+  const todayLoads = db.loads(DEMO_DATE);
+  const firstSlot = catalog.slots[0]!;
   return {
     schoolName: catalog.school.name,
     booths: catalog.booths.length,
@@ -60,5 +65,10 @@ export function loadLandingData(): LandingData {
     medianReadyMinutes: Math.round(readyMinutes[Math.floor(readyMinutes.length / 2)] ?? 0),
     drivers: mine(rows.driverProfiles).length,
     topBooth: { name: catalog.booths.find((b) => b.id === topId)?.name ?? "", orders: topOrders },
+    kiosks: catalog.booths.map((b) => {
+      const l = todayLoads.find((r) => r.boothId === b.id && r.breakSlotId === slotOne);
+      return { id: b.id, name: b.name, kind: b.kind, photo: b.photoUrl ? b.photoUrl.replace("/menu/", "/menu/cover-") : null, active: l?.active ?? 0, max: l?.max ?? 0 };
+    }),
+    slotOne: { name: firstSlot.name, startsAt: firstSlot.startsAt, cutoff: cutoffMinutes(firstSlot) },
   };
 }

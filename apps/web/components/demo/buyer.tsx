@@ -108,7 +108,7 @@ export function BuyerPane({ session, onPlaced }: { session: Session; onPlaced: (
             Pesan
           </button>
           <button type="button" role="tab" aria-selected={tab === "mine"} onClick={() => setTab("mine")} className={cx("h-8 border-l-2 border-ink", tab === "mine" ? "bg-ink text-sheet" : "")}>
-            Pesananku{active ? ` · ${active}` : ""}
+            Pesananku{active ? ` (${active})` : ""}
           </button>
         </div>
       </header>
@@ -195,7 +195,7 @@ export function BuyerPane({ session, onPlaced }: { session: Session; onPlaced: (
                     className={cx("rounded-sm border-2 px-2 py-1 text-left", s.id === slotId ? "border-ink bg-sun-soft" : "border-ink/20")}
                   >
                     <span className="block text-[12px] font-bold">{s.name}</span>
-                    <span className="block text-[10.5px] leading-3 text-muted">{can ? `${st.headline} · ${st.detail}` : st.headline}</span>
+                    <span className="block text-[10.5px] leading-3 text-muted">{can ? `${st.headline}, ${st.detail}` : st.headline}</span>
                   </button>
                 );
               })}
@@ -219,7 +219,7 @@ export function BuyerPane({ session, onPlaced }: { session: Session; onPlaced: (
             </Button>
             {lines.length > 0 ? (
               <p className="mt-1 text-center text-[11px] text-muted">
-                {byBooth.size} booth · {delivery ? `ongkir ${formatCoins(fees)} ke ${NADIA_POINT}` : "tanpa ongkir"}
+                {byBooth.size} booth, {delivery ? `ongkir ${formatCoins(fees)} ke ${NADIA_POINT}` : "tanpa ongkir"}
               </p>
             ) : null}
           </footer>
@@ -249,7 +249,7 @@ function MyOrders({ session, orders, onChanged }: { session: Session; orders: Or
               <div className="min-w-0">
                 <p className="truncate text-[13px] font-bold">{booth.name}</p>
                 <p className="text-[11.5px] text-muted">
-                  {catalog.slots.find((s) => s.id === o.breakSlotId)?.name} · {wibTime(o.createdAt)}
+                  {catalog.slots.find((s) => s.id === o.breakSlotId)?.name}, {wibTime(o.createdAt)}
                 </p>
               </div>
               <StatusTag status={o.status} />
@@ -272,7 +272,7 @@ function MyOrders({ session, orders, onChanged }: { session: Session; orders: Or
                   Kode serah untuk {o.driverName!.split(" ")[0]} <strong className="font-mono text-[15px] tracking-[0.2em]">{o.handoverCode}</strong>
                 </span>
               ) : (
-                <span className="text-muted">{o.status === "awaiting_driver" ? "Mencari driver…" : `Antar ke kelas · ${formatCoins(o.deliveryFeeCoins)} ongkir`}</span>
+                <span className="text-muted">{o.status === "awaiting_driver" ? "Mencari driver…" : `Antar ke kelas, ${formatCoins(o.deliveryFeeCoins)} ongkir`}</span>
               )}
               {o.status === "paid" ? (
                 <button
