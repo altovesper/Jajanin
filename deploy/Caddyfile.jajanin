@@ -1,0 +1,5 @@
+@jajanin host jajanin.scripta.web.id
+handle @jajanin {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3200
+}
