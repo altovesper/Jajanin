@@ -27,7 +27,7 @@ export default function CreditsPage() {
         <div className="wrap pb-10 pt-6 max-[640px]:pb-7">
           <h1 className="text-[44px] font-extrabold leading-[1.08] max-[640px]:text-[30px]">Foto dan lisensi</h1>
           <p className="mt-3 max-w-[640px] text-[16.5px] leading-7 text-sheet/80">
-            Jajanin adalah proyek contoh. Nama sekolah, booth, siswa, dan angka di dalamnya fiktif. Foto makanan dan ikon berasal dari karya orang lain
+            Jajanin dibangun oleh SCRIPTA Team. Nama sekolah, booth, dan siswa di dalamnya adalah karangan. Foto makanan dan ikon berasal dari karya orang lain
             yang lisensinya mengizinkan dipakai seperti ini; daftarnya ada di bawah.
           </p>
         </div>

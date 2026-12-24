@@ -7,7 +7,7 @@
 **Pesan di jam pelajaran, ambil saat istirahat.**
 
 Aplikasi pesan-antar kantin sekolah untuk web dan mobile.<br />
-Proyek [SCRIPTA Team](https://scripta.web.id).
+Proyek [SCRIPTA Team](https://scripta.web.id). Coba langsung di **[jajanin.scripta.web.id](https://jajanin.scripta.web.id)**.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![Expo](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white)
