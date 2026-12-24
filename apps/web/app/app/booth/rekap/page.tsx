@@ -27,8 +27,8 @@ export default function SalesPage() {
 
   return (
     <>
-      <PageHead eyebrow={`Konsol booth · ${booth.name}`} title="Rekap penjualan" note="Koin masuk ke dompet booth saat pesanan selesai. Pesanan yang ditolak atau batal tidak dihitung." />
-      <div className="px-10 pb-16 max-[1100px]:px-6">
+      <PageHead title="Rekap penjualan" note="Koin masuk ke dompet booth saat pesanan selesai. Pesanan yang ditolak atau batal tidak dihitung." />
+      <div className="px-10 pb-16 pt-7 max-[1100px]:px-6 max-md:px-4 max-md:pt-5">
         {query.status === "loading" ? (
           <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-5">
             <Skeleton className="h-[340px] rounded-md" />
@@ -57,13 +57,13 @@ function SalesBody({ data }: { data: { sales: { serviceDate: string; orders: num
 
   return (
     <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-5 max-[1180px]:grid-cols-1">
-      <section className="card p-6">
+      <section className="panel p-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="label-mono">Pekan lalu · {days.length} hari sekolah</p>
+            <p className="label-mono">Pekan lalu, {days.length} hari sekolah</p>
             <p className="mt-2 font-display text-[40px] font-extrabold leading-none tabular">{formatCoins(totalCoins)}</p>
             <p className="mt-1.5 text-muted">
-              {formatNumber(totalOrders)} pesanan · setara {formatRupiah(totalCoins * COIN_VALUE_IDR)}
+              {formatNumber(totalOrders)} pesanan, setara {formatRupiah(totalCoins * COIN_VALUE_IDR)}
             </p>
           </div>
         </div>
@@ -86,8 +86,8 @@ function SalesBody({ data }: { data: { sales: { serviceDate: string; orders: num
         </div>
       </section>
 
-      <section className="card flex flex-col p-6">
-        <p className="label-mono">Hari ini · {formatDate(DEMO_DAY, { weekday: true })}</p>
+      <section className="panel flex flex-col p-6">
+        <p className="label-mono">Hari ini, {formatDate(DEMO_DAY, { weekday: true })}</p>
         <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-5">
           <Stat label="Pesanan masuk" value={formatNumber(live.length)} />
           <Stat label="Sudah selesai" value={formatNumber(settled.length)} />
@@ -102,7 +102,7 @@ function SalesBody({ data }: { data: { sales: { serviceDate: string; orders: num
             {ledger.rows.map((l) => (
               <li key={l.transactionId} className="flex h-[40px] items-center justify-between gap-3 text-[14px]">
                 <span className="min-w-0 truncate">
-                  <span className="tabular font-mono text-[12px] text-muted">{formatDate(l.at.slice(0, 10)).slice(0, 6)} {wibTime(l.at)}</span> · {LEDGER_KIND_LABEL[l.kind]}
+                  <span className="tabular font-mono text-[12px] text-muted">{formatDate(l.at.slice(0, 10)).slice(0, 6)} {wibTime(l.at)}</span> {LEDGER_KIND_LABEL[l.kind]}
                 </span>
                 <span className={cx("tabular font-semibold", l.amountCoins >= 0 ? "text-leaf-deep" : "text-brick")}>{formatCoinsSigned(l.amountCoins)}</span>
               </li>

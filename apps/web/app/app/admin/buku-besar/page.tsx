@@ -26,14 +26,13 @@ export default function LedgerPage() {
   return (
     <>
       <PageHead
-        eyebrow="Admin sekolah · Pak Dimas Prasetyo"
         title="Buku besar koin"
         note="Setiap perpindahan koin dicatat dua sisi dan tidak pernah diedit. Saldo dihitung dari catatan ini, jadi jumlah semua dompet selalu nol."
       />
-      <div className="px-10 pb-16 max-[1100px]:px-6">
+      <div className="px-10 pb-16 pt-7 max-[1100px]:px-6 max-md:px-4 max-md:pt-5">
         {query.status === "loading" ? (
           <>
-            <div className="grid grid-cols-4 gap-4">
+            <div className="grid grid-cols-4 gap-4 max-[1180px]:grid-cols-2">
               {[0, 1, 2, 3].map((i) => (
                 <Skeleton key={i} className="h-[104px] rounded-md" />
               ))}
@@ -44,11 +43,11 @@ export default function LedgerPage() {
           <ErrorState title="Buku besar tidak bisa dimuat" error={query.error} onRetry={query.reload} />
         ) : (
           <>
-            <div className="grid grid-cols-4 gap-4 max-[1180px]:grid-cols-2">
+            <div className="grid grid-cols-4 gap-4 max-[1180px]:grid-cols-2 max-md:gap-3">
               {(["school_cash", "user", "school_escrow", "booth"] as const).map((type) => (
-                <div key={type} className="card p-4">
+                <div key={type} className="panel p-4 max-md:p-3.5">
                   <p className="label-mono">{WALLET_OWNER_LABEL[type]}</p>
-                  <p className={cx("mt-1.5 font-display text-[28px] font-extrabold tabular", sum(type) < 0 && "text-brick")}>{formatCoinsSigned(sum(type))}</p>
+                  <p className={cx("mt-1.5 font-display text-[28px] font-extrabold leading-8 tabular max-md:text-[21px] max-md:leading-7", sum(type) < 0 && "text-brick")}>{formatCoinsSigned(sum(type))}</p>
                   <p className="text-[12.5px] text-muted">
                     {type === "school_cash"
                       ? "minus = uang QRIS yang sudah jadi koin"
@@ -79,7 +78,7 @@ export default function LedgerPage() {
                     paged.setPage(0);
                   }}
                   className={cx(
-                    "h-8 rounded-sm border-2 px-3 text-[13px] font-semibold",
+                    "h-8 rounded-sm border-2 px-3 text-[13px] font-semibold max-md:h-10",
                     kind === f ? "border-ink bg-ink text-sheet" : "border-ink/25 bg-sheet hover:border-ink",
                   )}
                 >
@@ -88,9 +87,32 @@ export default function LedgerPage() {
               ))}
             </div>
 
-            <div className="card mt-4 overflow-hidden p-0">
-              <table className="w-full text-left text-[14px]">
-                <thead className="border-b-2 border-ink bg-paper-deep/60">
+            <div className="panel mt-4 overflow-hidden p-0">
+              <ul className="divide-y divide-ink/15 md:hidden">
+                {txs.length === 0 ? <li className="px-4 py-8 text-center text-muted">Belum ada transaksi jenis ini.</li> : null}
+                {paged.rows.map((t) => (
+                  <li key={t.id} className="px-4 py-3.5">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="font-semibold">{LEDGER_KIND_LABEL[t.kind]}</span>
+                      <span className="tabular shrink-0 font-mono text-[12.5px] text-muted">
+                        {wibDate(t.at) === DEMO_DAY ? "Hari ini" : formatDate(wibDate(t.at)).slice(0, 6)} {wibTime(t.at)}
+                      </span>
+                    </div>
+                    <ul className="mt-2 space-y-1 border-l-2 border-ink/15 pl-3 text-[13.5px]">
+                      {t.entries.map((e, i) => (
+                        <li key={i} className="flex items-baseline justify-between gap-3">
+                          <span className="min-w-0 truncate">
+                            {e.ownerName} <span className="text-faint">{WALLET_OWNER_LABEL[e.ownerType]}</span>
+                          </span>
+                          <span className={cx("tabular shrink-0 font-semibold", e.amountCoins >= 0 ? "text-leaf-deep" : "text-brick")}>{formatCoinsSigned(e.amountCoins)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+              <table className="w-full text-left text-[14px] max-md:hidden">
+                <thead className="border-b border-ink/15 bg-paper/70">
                   <tr>
                     <th className="label-mono w-[130px] px-5 py-3 font-normal">Waktu</th>
                     <th className="label-mono px-3 py-3 font-normal">Transaksi</th>
@@ -121,7 +143,7 @@ export default function LedgerPage() {
                             </>
                           ) : null}
                           <td className="px-3 py-1.5">
-                            {e.ownerName} <span className="text-[12.5px] text-faint">· {WALLET_OWNER_LABEL[e.ownerType]}</span>
+                            {e.ownerName} <span className="text-[12.5px] text-faint">{WALLET_OWNER_LABEL[e.ownerType]}</span>
                           </td>
                           <td className={cx("tabular px-5 py-1.5 text-right font-semibold", e.amountCoins >= 0 ? "text-leaf-deep" : "text-brick")}>
                             {formatCoinsSigned(e.amountCoins)}

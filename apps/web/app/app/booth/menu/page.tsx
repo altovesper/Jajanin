@@ -51,18 +51,26 @@ export default function MenuPage() {
   const paged = usePaged(items);
   const soldOut = (query.data?.menu ?? []).filter((m) => !m.isAvailable).length;
 
+  async function toggle(m: { id: string; isAvailable: boolean }) {
+    setError(null);
+    try {
+      await mutate(session, (tx, s) => setMenuAvailable(tx, s, m.id, !m.isAvailable, demoAt()));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
   return (
     <>
       <PageHead
-        eyebrow={`Konsol booth · ${booth.name}`}
         title="Menu dan stok"
         note={
           query.data
-            ? `${query.data.menu.length} menu · ${soldOut === 0 ? "semua tersedia" : `${soldOut} sedang habis`}. Menu yang habis langsung hilang dari ponsel pembeli.`
+            ? `${query.data.menu.length} menu, ${soldOut === 0 ? "semua tersedia" : `${soldOut} sedang habis`}. Menu yang habis langsung hilang dari ponsel pembeli.`
             : "Memuat menu…"
         }
         actions={
-          <label className="flex h-10 w-[280px] items-center gap-2 rounded-sm border-2 border-ink bg-sheet px-3 focus-within:shadow-hard-sm">
+          <label className="flex h-11 w-[300px] items-center gap-2 rounded-sm border-2 border-ink bg-sheet px-3 text-ink focus-within:shadow-[3px_3px_0_#FFC000] max-md:w-full">
             <Search size={16} aria-hidden className="text-muted" />
             <input
               ref={search}
@@ -75,18 +83,18 @@ export default function MenuPage() {
               aria-label="Cari menu"
               className="min-w-0 flex-1 bg-transparent outline-none"
             />
-            <Kbd>/</Kbd>
+            <Kbd className="max-md:hidden">/</Kbd>
           </label>
         }
       />
-      <div className="px-10 pb-16 max-[1100px]:px-6">
+      <div className="px-10 pb-16 pt-7 max-[1100px]:px-6 max-md:px-4 max-md:pt-5">
         {error ? (
           <p role="alert" className="mb-4 rounded-md border-2 border-brick bg-brick-soft px-4 py-3">
             {error}
           </p>
         ) : null}
         {query.status === "loading" ? (
-          <div className="card divide-y-2 divide-ink/10">
+          <div className="panel divide-y divide-ink/10">
             {Array.from({ length: 6 }, (_, i) => (
               <div key={i} className="flex items-center gap-4 p-4">
                 <Skeleton className="size-16" />
@@ -103,9 +111,25 @@ export default function MenuPage() {
         ) : items.length === 0 ? (
           <EmptyState icon={UtensilsCrossed} title="Tidak ada menu yang cocok" body={`Tidak ada menu bernama "${q}". Coba kata yang lebih pendek.`} />
         ) : (
-          <div className="card overflow-hidden p-0">
-            <table className="w-full text-left">
-              <thead className="border-b-2 border-ink bg-paper-deep/60">
+          <div className="panel overflow-hidden p-0">
+            <ul className="divide-y divide-ink/10 md:hidden">
+              {paged.rows.map((m) => (
+                <li key={m.id} className={cx("flex h-[104px] items-center gap-3.5 px-4", !m.isAvailable && "bg-paper/60")}>
+                  <MenuArt photoUrl={m.photoUrl} icon={booth.icon} kind={booth.kind} size={64} className={cx(!m.isAvailable && "opacity-45 grayscale")} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{m.name}</p>
+                    <p className="text-[13.5px] text-muted">
+                      <span className="tabular font-display text-[16px] font-bold text-ink">{formatCoins(m.priceCoins)}</span>, terjual {sold.get(m.name) ?? 0} hari ini
+                    </p>
+                    <div className="mt-1.5">
+                      <AvailToggle m={m} onToggle={() => toggle(m)} small />
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <table className="w-full text-left max-md:hidden">
+              <thead className="border-b border-ink/15 bg-paper/70">
                 <tr>
                   <th className="label-mono px-5 py-3 font-normal">Menu</th>
                   <th className="label-mono px-3 py-3 font-normal max-[1180px]:hidden">Penanda</th>
@@ -143,27 +167,7 @@ export default function MenuPage() {
                     <td className="tabular px-3 py-3.5 text-right font-display text-[17px] font-bold">{formatCoins(m.priceCoins)}</td>
                     <td className="tabular px-3 py-3.5 text-right">{sold.get(m.name) ?? 0}</td>
                     <td className="px-5 py-3.5 text-right">
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={m.isAvailable}
-                        aria-label={`${m.name} tersedia`}
-                        onClick={async () => {
-                          setError(null);
-                          try {
-                            await mutate(session, (tx, s) => setMenuAvailable(tx, s, m.id, !m.isAvailable, demoAt()));
-                          } catch (e) {
-                            setError((e as Error).message);
-                          }
-                        }}
-                        className={cx(
-                          "inline-flex h-9 w-[132px] items-center justify-between rounded-sm border-2 border-ink px-1 text-[13px] font-bold",
-                          m.isAvailable ? "bg-leaf-soft" : "bg-sheet",
-                        )}
-                      >
-                        <span className={cx("px-2", m.isAvailable ? "text-leaf-deep" : "text-muted")}>{m.isAvailable ? "Tersedia" : "Habis"}</span>
-                        <span className={cx("size-6 rounded-xs border-2 border-ink transition-colors", m.isAvailable ? "bg-leaf" : "bg-paper-deep")} />
-                      </button>
+                      <AvailToggle m={m} onToggle={() => toggle(m)} />
                     </td>
                   </tr>
                 ))}
@@ -174,5 +178,26 @@ export default function MenuPage() {
         )}
       </div>
     </>
+  );
+}
+
+/** Available or sold out, one tap. Sold-out dishes disappear from the buyer's phone. */
+function AvailToggle({ m, onToggle, small = false }: { m: { name: string; isAvailable: boolean }; onToggle: () => void; small?: boolean }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={m.isAvailable}
+      aria-label={`${m.name} tersedia`}
+      onClick={onToggle}
+      className={cx(
+        "inline-flex items-center justify-between rounded-sm border-2 border-ink px-1 text-[13px] font-bold",
+        small ? "h-9 w-[124px]" : "h-9 w-[132px]",
+        m.isAvailable ? "bg-leaf-soft" : "bg-sheet",
+      )}
+    >
+      <span className={cx("px-2", m.isAvailable ? "text-leaf-deep" : "text-muted")}>{m.isAvailable ? "Tersedia" : "Habis"}</span>
+      <span className={cx("size-6 rounded-xs border-2 border-ink transition-colors", m.isAvailable ? "bg-leaf" : "bg-paper-deep")} />
+    </button>
   );
 }

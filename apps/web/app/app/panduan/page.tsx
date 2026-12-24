@@ -61,7 +61,6 @@ export default function GuidePage() {
   return (
     <>
       <PageHead
-        eyebrow="Panduan"
         title="Jajanin dalam lima menit"
         note="Pesan di jam pelajaran, ambil saat istirahat. Antrean kantin pindah ke sebelum bel, bukan sesudahnya."
         actions={
@@ -70,7 +69,7 @@ export default function GuidePage() {
           </Link>
         }
       />
-      <div className="max-w-[1180px] space-y-12 px-10 pb-20 max-[1100px]:px-6">
+      <div className="max-w-[1180px] space-y-12 px-10 pb-20 pt-8 max-[1100px]:px-6 max-md:px-4">
         <section aria-labelledby="untuk-apa" className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-8 max-[1180px]:grid-cols-1">
           <div>
             <h2 id="untuk-apa" className="text-[24px] font-extrabold">
@@ -86,7 +85,7 @@ export default function GuidePage() {
               pesanan selesai. Kalau ditolak atau batal, koin kembali utuh.
             </p>
           </div>
-          <div className="card grid grid-cols-3 divide-x-2 divide-ink/10 self-start p-0">
+          <div className="panel grid grid-cols-3 divide-x-2 divide-ink/10 self-start p-0">
             {[
               ["17", "booth makanan dan minuman"],
               ["2", "slot istirahat per hari"],
@@ -107,7 +106,7 @@ export default function GuidePage() {
           <p className="mt-1 text-muted">Yang bergerak memakai ponsel. Yang bekerja di meja atau konter memakai web.</p>
           <div className="mt-5 grid grid-cols-2 gap-5 max-[1180px]:grid-cols-1">
             {SURFACES.map((s) => (
-              <article key={s.who} className="card flex gap-4 p-5">
+              <article key={s.who} className="panel flex gap-4 p-5">
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-sm border-2 border-ink bg-sun">
                   <s.icon size={21} aria-hidden />
                 </span>
@@ -138,7 +137,7 @@ export default function GuidePage() {
           </div>
           <div>
             <h2 className="text-[24px] font-extrabold">Web dan ponsel tersambung lewat</h2>
-            <dl className="card mt-5 divide-y-2 divide-ink/10 p-0">
+            <dl className="panel mt-5 divide-y-2 divide-ink/10 p-0">
               {LINKS.map(([term, body]) => (
                 <div key={term} className="px-5 py-3.5">
                   <dt className="font-bold">{term}</dt>
@@ -162,7 +161,7 @@ export default function GuidePage() {
             { icon: LayoutGrid, title: "Jaga booth", body: "Terima pesanan dengan Enter, tolak dengan X, pindah slot dengan 1 dan 2.", href: "/app/booth", cta: "Papan pesanan" },
             { icon: Wallet, title: "Validasi isi ulang", body: "Cocokkan bukti QRIS, setujui dengan A, lalu lihat dua baris baru di buku besar.", href: "/app/admin", cta: "Isi ulang" },
           ].map((c) => (
-            <article key={c.title} className="card flex flex-col p-5">
+            <article key={c.title} className="panel flex flex-col p-5">
               <c.icon size={22} aria-hidden className="text-chili-deep" />
               <h3 className="mt-3 text-[18px] font-extrabold">{c.title}</h3>
               <p className="mt-1.5 flex-1 text-[14.5px] leading-6 text-muted">{c.body}</p>

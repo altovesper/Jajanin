@@ -18,8 +18,8 @@ export default function ReportPage() {
 
   return (
     <>
-      <PageHead eyebrow="Admin sekolah · Pak Dimas Prasetyo" title="Laporan kantin" note="Penjualan per booth dan beban tiap slot istirahat hari ini." />
-      <div className="px-10 pb-16 max-[1100px]:px-6">
+      <PageHead title="Laporan kantin" note="Penjualan per booth dan beban tiap slot istirahat hari ini." />
+      <div className="px-10 pb-16 pt-7 max-[1100px]:px-6 max-md:px-4 max-md:pt-5">
         {query.status === "loading" ? (
           <Skeleton className="h-[560px] rounded-md" />
         ) : query.status === "error" ? (
@@ -43,7 +43,7 @@ export default function ReportPage() {
             const totalWeek = rows.reduce((a, r) => a + r.weekCoins, 0);
             return (
               <>
-                <div className="grid grid-cols-4 gap-4 max-[1180px]:grid-cols-2">
+                <div className="grid grid-cols-4 gap-4 max-[1180px]:grid-cols-2 max-md:gap-3">
                   <Stat label="Pesanan hari ini" value={formatNumber(live.length)} />
                   <Stat label="Diantar driver" value={formatPercent(live.length ? delivery / live.length : 0)} note={`${delivery} pesanan`} />
                   <Stat label="Penjualan pekan lalu" value={formatCoins(totalWeek)} />
@@ -69,9 +69,39 @@ type BoothRow = {
 function BoothTable({ rows, slots }: { rows: BoothRow[]; slots: { id: string; name: string }[] }) {
   const paged = usePaged(rows);
   return (
-    <div className="card mt-6 overflow-hidden p-0">
-      <table className="w-full text-left text-[14px]">
-        <thead className="border-b-2 border-ink bg-paper-deep/60">
+    <div className="panel mt-6 overflow-hidden p-0">
+      <ul className="divide-y divide-ink/10 md:hidden">
+        {paged.rows.map((r) => (
+          <li key={r.booth.id} className="px-4 py-3.5">
+            <div className="flex items-center gap-3">
+              <BoothMark icon={r.booth.icon} kind={r.booth.kind} size={32} className="!border-[1.5px]" />
+              <span className="min-w-0 flex-1 truncate font-semibold">{r.booth.name}</span>
+              <span className="tabular shrink-0 font-semibold">{formatCoins(r.weekCoins)}</span>
+            </div>
+            <div className="mt-2.5 grid grid-cols-2 gap-3 pl-[44px]">
+              {r.slots.map((l, i) => {
+                const load = slotLoad(l?.active ?? 0, l?.max ?? 0);
+                return (
+                  <span key={i} className="text-[12.5px] text-muted">
+                    {slots[i]?.name}{" "}
+                    <span className="tabular font-semibold text-ink">
+                      {load.active}/{load.max}
+                    </span>
+                    <span className="mt-1 block h-2 overflow-hidden rounded-[2px] border border-ink/50 bg-sheet">
+                      <span
+                        className={cx("block h-full", load.level === "full" ? "bg-brick" : load.level === "busy" ? "bg-chili" : "bg-leaf")}
+                        style={{ width: `${load.max ? (load.active / load.max) * 100 : 0}%` }}
+                      />
+                    </span>
+                  </span>
+                );
+              })}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <table className="w-full text-left text-[14px] max-md:hidden">
+        <thead className="border-b border-ink/15 bg-paper/70">
           <tr>
             <th className="label-mono px-5 py-3 font-normal">Booth</th>
             {slots.map((s) => (
@@ -123,9 +153,9 @@ function BoothTable({ rows, slots }: { rows: BoothRow[]; slots: { id: string; na
 
 function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="card p-4">
+    <div className="panel p-4 max-md:p-3.5">
       <p className="label-mono">{label}</p>
-      <p className="mt-1.5 font-display text-[28px] font-extrabold tabular">{value}</p>
+      <p className="mt-1.5 font-display text-[28px] font-extrabold leading-8 tabular max-md:text-[22px] max-md:leading-7">{value}</p>
       {note ? <p className="text-[12.5px] text-muted">{note}</p> : null}
     </div>
   );
