@@ -371,7 +371,7 @@ function Closing() {
         <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-end gap-12 border-b border-sheet/15 pb-14 max-[1000px]:grid-cols-1 max-[1000px]:gap-8">
           <div>
             <p className="flex items-center gap-3 text-[15px] font-semibold text-sun">
-              <ScriptaLogo size={40} /> Proyek contoh oleh SCRIPTA Team
+              <ScriptaLogo size={40} /> Dibangun oleh SCRIPTA Team
             </p>
             <h2 className="mt-5 max-w-[760px] text-[clamp(30px,3.2vw,54px)] font-extrabold leading-[1.08] tracking-[-0.015em]">
               Dari riset, model data, sampai aplikasi web dan ponsel yang bisa dicoba.
@@ -425,7 +425,7 @@ function Closing() {
         </div>
 
         <p className="mt-12 flex flex-wrap items-center justify-between gap-3 text-[13px] text-sheet/50">
-          <span>Proyek portofolio, Desember 2026. Tidak ada pembayaran atau data sungguhan.</span>
+          <span>Dibangun oleh SCRIPTA Team, Desember 2026. Nama sekolah, booth, dan siswa di layar adalah karangan; tidak ada pembayaran sungguhan.</span>
           <a href="https://scripta.web.id" className="flex items-center gap-2 hover:text-sheet">
             <ScriptaLogo size={22} /> Dibuat oleh SCRIPTA Team
           </a>
