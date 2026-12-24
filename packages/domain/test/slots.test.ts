@@ -25,7 +25,7 @@ describe("break slots", () => {
 
   it("labels kitchen load", () => {
     expect(slotLoad(3, 20)).toMatchObject({ left: 17, level: "free", label: "17 tersisa" });
-    expect(slotLoad(17, 20)).toMatchObject({ level: "busy", label: "Hampir penuh · 3 tersisa" });
+    expect(slotLoad(17, 20)).toMatchObject({ level: "busy", label: "Hampir penuh, 3 tersisa" });
     expect(slotLoad(20, 20)).toMatchObject({ left: 0, level: "full", label: "Penuh" });
     expect(slotLoad(25, 20).left).toBe(0);
   });

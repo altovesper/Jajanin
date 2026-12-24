@@ -33,21 +33,21 @@ export function Pager({ paged, label, className }: { paged: ReturnType<typeof us
   const from = page * size + 1;
   const to = Math.min(total, from + size - 1);
   return (
-    <nav aria-label={`Halaman ${label}`} className={cx("flex items-center justify-between gap-3 border-t-2 border-ink px-5 py-2.5", className)}>
-      <p className="tabular text-[13px] text-muted">
-        {from}–{to} dari {formatNumber(total)}
+    <nav aria-label={`Halaman ${label}`} className={cx("flex items-center justify-between gap-3 border-t border-ink/15 px-5 py-2.5 max-md:px-4 max-md:py-3.5", className)}>
+      <p className="tabular text-[13px] text-muted max-md:text-[14px]">
+        {from} sampai {to} dari {formatNumber(total)}
       </p>
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1.5 max-md:gap-2.5">
         <button
           type="button"
           aria-label="Halaman sebelumnya"
           disabled={page === 0}
           onClick={() => setPage(page - 1)}
-          className="btn size-8 bg-sheet disabled:opacity-35"
+          className="btn size-11 bg-sheet disabled:opacity-35 md:size-8"
         >
           <ChevronLeft size={16} aria-hidden />
         </button>
-        <span className="tabular w-12 text-center font-mono text-[12px]">
+        <span className="tabular w-12 text-center font-mono text-[12px] max-md:text-[14px]">
           {page + 1}/{pages}
         </span>
         <button
@@ -55,7 +55,7 @@ export function Pager({ paged, label, className }: { paged: ReturnType<typeof us
           aria-label="Halaman berikutnya"
           disabled={page >= pages - 1}
           onClick={() => setPage(page + 1)}
-          className="btn size-8 bg-sheet disabled:opacity-35"
+          className="btn size-11 bg-sheet disabled:opacity-35 md:size-8"
         >
           <ChevronRight size={16} aria-hidden />
         </button>

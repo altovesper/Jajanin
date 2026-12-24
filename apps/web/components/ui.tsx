@@ -75,6 +75,9 @@ export function Kbd({ children, className }: { children: ReactNode; className?: 
   );
 }
 
+/** Keyboard hint drawn on the ink canopy. */
+export const DARK_KBD = "!border-sheet/30 !bg-transparent !text-sheet/70";
+
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return <p className={cx("eyebrow", className)}>{children}</p>;
 }
