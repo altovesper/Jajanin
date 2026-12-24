@@ -75,6 +75,9 @@ export function Kbd({ children, className }: { children: ReactNode; className?: 
   );
 }
 
+/** Keyboard hint drawn on the ink canopy. */
+export const DARK_KBD = "!border-sheet/30 !bg-transparent !text-sheet/70";
+
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return <p className={cx("eyebrow", className)}>{children}</p>;
 }
@@ -209,22 +212,18 @@ export function JajaninMark({ size = 40, className }: { size?: number; className
 }
 
 /**
- * SCRIPTA Team logo. On cream it sits on an ink tile, like every other boxed
- * element here; on the ink bands (sidebar, closing, footer) the tile would
- * vanish into the ground, so the lime mark stands alone at full size.
+ * SCRIPTA Team logo: always the transparent mark, never boxed. A soft ink
+ * drop shadow keeps the lime outline readable on light grounds and adds a
+ * little lift on the ink bands.
  */
-export function ScriptaLogo({ size, bare = false }: { size: number; bare?: boolean }) {
-  if (bare) {
-    return <Image src="/scripta-logo.png" alt="SCRIPTA Team" width={size} height={size} className="shrink-0" />;
-  }
+export function ScriptaLogo({ size }: { size: number; bare?: boolean }) {
   return (
-    <span
-      className="inline-flex shrink-0 items-center justify-center rounded-sm bg-ink"
-      style={{ width: size, height: size }}
-      role="img"
-      aria-label="SCRIPTA Team"
-    >
-      <Image src="/scripta-logo.png" alt="" width={Math.round(size * 0.72)} height={Math.round(size * 0.72)} />
-    </span>
+    <Image
+      src="/scripta-logo.png"
+      alt="SCRIPTA Team"
+      width={size}
+      height={size}
+      className="shrink-0 [filter:drop-shadow(0_1px_1.5px_rgb(11_18_36/0.6))_drop-shadow(0_0_6px_rgb(11_18_36/0.25))]"
+    />
   );
 }

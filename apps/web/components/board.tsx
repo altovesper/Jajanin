@@ -15,6 +15,7 @@ import {
 } from "@jajanin/domain";
 import { AnimatePresence, motion } from "motion/react";
 import { Bike, CircleCheck, Footprints, MapPin, Timer, X } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, ErrorState, Kbd, Skeleton, StatusTag, cx } from "@/components/ui";
 import { type DemoMessage, chime, useDemoBus } from "@/lib/bus";
@@ -60,12 +61,16 @@ export function Board({ session, compact = false, onAction }: { session: Session
   const nextSlot = catalog.slots.find((s) => slotState(s, NOW_MINUTES).phase !== "over") ?? catalog.slots[0]!;
   const [slotId, setSlotId] = useState(nextSlot.id);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
+  // Inside the demo tablet each column pages instead of growing past the frame.
+  const [colPage, setColPage] = useState<Record<string, number>>({});
   // Orders that arrived or were touched while this screen was open stay on top of their column.
   const [pinned, setPinned] = useState<string[]>([]);
   const [rejecting, setRejecting] = useState<OrderView | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  // On phones one column shows at a time.
+  const [phoneCol, setPhoneCol] = useState<BoardColumn>("new");
 
   const post = useDemoBus((m: DemoMessage) => {
     if (m.type === "order.placed" && m.boothIds.includes(session.boothId!)) {
@@ -157,10 +162,19 @@ export function Board({ session, compact = false, onAction }: { session: Session
   const portions = new Map<string, number>();
   for (const o of orders) if (boardColumn(o.status)) for (const i of o.items) portions.set(i.name, (portions.get(i.name) ?? 0) + i.qty);
 
+  const COMPACT_PAGE = 2;
+  const pageOf = (key: BoardColumn) => {
+    const all = byColumn[key];
+    if (!compact) return { rows: all, page: 0, pages: 1 };
+    const pages = Math.max(1, Math.ceil(all.length / COMPACT_PAGE));
+    const page = Math.min(colPage[key] ?? 0, pages - 1);
+    return { rows: all.slice(page * COMPACT_PAGE, page * COMPACT_PAGE + COMPACT_PAGE), page, pages };
+  };
+
   return (
-    <div className={cx(compact ? "space-y-3" : "space-y-6")}>
-      <div className={cx("grid gap-4", compact ? "grid-cols-1" : "grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-[1180px]:grid-cols-1")}>
-        <div className={cx("card", compact ? "p-3" : "p-5")}>
+    <div className={cx("flex flex-col", compact ? "gap-3" : "gap-6 max-md:gap-4")}>
+      <div className={cx("grid gap-4", compact ? "grid-cols-1" : "grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-[1180px]:grid-cols-1 max-md:order-3")}>
+        <div className={cx("panel", compact ? "p-3" : "p-5 max-md:p-4")}>
           <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Slot istirahat">
             {catalog.slots.map((s, i) => {
               const row = query.data.loads.find((l) => l.breakSlotId === s.id);
@@ -193,7 +207,7 @@ export function Board({ session, compact = false, onAction }: { session: Session
                 <span className="text-muted"> / {load.max}</span>
               </p>
               <p className="mt-1.5 text-[13.5px] text-muted">
-                pesanan aktif · {formatTime(slot.startsAt)}–{formatTime(slot.endsAt)}
+                pesanan aktif untuk {formatTime(slot.startsAt)}–{formatTime(slot.endsAt)}
               </p>
             </div>
             <div className="text-right">
@@ -202,7 +216,7 @@ export function Board({ session, compact = false, onAction }: { session: Session
               </p>
               <p className="text-[13px] text-muted">
                 {state.headline}
-                {state.phase === "open" || state.phase === "closing_soon" ? ` · ${state.detail}` : ""}
+                {state.phase === "open" || state.phase === "closing_soon" ? `, ${state.detail}` : ""}
               </p>
             </div>
           </div>
@@ -219,8 +233,8 @@ export function Board({ session, compact = false, onAction }: { session: Session
           </div>
         </div>
         {!compact ? (
-          <div className="card p-5">
-            <p className="label-mono">Rekap porsi · {slot.name}</p>
+          <div className="panel p-5 max-md:p-4">
+            <p className="font-display text-[17px] font-extrabold">Rekap porsi untuk {slot.name}</p>
             {portions.size === 0 ? (
               <p className="mt-3 text-muted">Belum ada porsi yang harus disiapkan untuk slot ini.</p>
             ) : (
@@ -228,7 +242,7 @@ export function Board({ session, compact = false, onAction }: { session: Session
                 {[...portions]
                   .sort((a, b) => b[1] - a[1])
                   .map(([name, qty]) => (
-                    <li key={name} className="flex items-baseline justify-between gap-3 border-b border-dashed border-ink/15 pb-1">
+                    <li key={name} className="flex items-baseline justify-between gap-3 border-b border-dashed border-ink/15 pb-1 max-[420px]:col-span-2">
                       <span className="truncate">{name}</span>
                       <span className="tabular font-display text-[18px] font-extrabold">{qty}</span>
                     </li>
@@ -250,17 +264,38 @@ export function Board({ session, compact = false, onAction }: { session: Session
         </div>
       ) : null}
 
-      <div className={cx("grid grid-cols-3", compact ? "gap-2.5" : "gap-5")}>
+      {!compact ? (
+        <div role="tablist" aria-label="Kolom papan" className="sticky top-14 z-20 order-1 grid grid-cols-3 gap-1.5 rounded-md bg-tile-deep p-1.5 md:hidden">
+          {COLUMNS.map((col) => (
+            <button
+              key={col.key}
+              type="button"
+              role="tab"
+              aria-selected={phoneCol === col.key}
+              onClick={() => setPhoneCol(col.key)}
+              className={cx(
+                "flex h-11 items-center justify-center gap-2 rounded-sm text-[14px] font-bold",
+                phoneCol === col.key ? cx("border-2 border-ink shadow-hard-sm", col.head) : "text-ink-soft",
+              )}
+            >
+              {col.title}
+              <span className="tabular font-mono text-[12px] font-medium">{byColumn[col.key].length}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      <div className={cx("grid grid-cols-3", compact ? "gap-2.5" : "gap-5 max-md:order-2 max-md:block")}>
         {COLUMNS.map((col) => (
-          <section key={col.key} aria-label={col.title} className="min-w-0">
-            <header className={cx("flex items-center justify-between rounded-sm border-2 border-ink px-3", col.head, compact ? "h-9" : "h-11")}>
+          <section key={col.key} aria-label={col.title} className={cx("min-w-0", !compact && phoneCol !== col.key && "max-md:hidden")}>
+            <header className={cx("flex items-center justify-between rounded-sm border-2 border-ink px-3", col.head, compact ? "h-9" : "h-11 max-md:hidden")}>
               <h2 className={cx("font-display font-extrabold", compact ? "text-[15px]" : "text-[18px]")}>{col.title}</h2>
               <span className="tabular font-mono text-[13px] font-medium">{byColumn[col.key].length}</span>
             </header>
             {!compact ? <p className="mb-3 mt-1.5 px-1 text-[12.5px] text-muted">{col.hint}</p> : <div className="h-2" />}
             <div className={cx(compact ? "space-y-2" : "space-y-3")}>
               <AnimatePresence initial={false}>
-                {byColumn[col.key].map((o) => (
+                {pageOf(col.key).rows.map((o) => (
                   <motion.div
                     key={o.id}
                     layout
@@ -287,23 +322,48 @@ export function Board({ session, compact = false, onAction }: { session: Session
                   {col.key === "new" ? "Belum ada pesanan baru." : col.key === "preparing" ? "Dapur sedang lowong." : "Belum ada yang siap."}
                 </p>
               ) : null}
+              {compact && pageOf(col.key).pages > 1 ? (
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <button
+                    type="button"
+                    aria-label={`${col.title}: halaman sebelumnya`}
+                    disabled={pageOf(col.key).page === 0}
+                    onClick={() => setColPage((p) => ({ ...p, [col.key]: pageOf(col.key).page - 1 }))}
+                    className="flex size-8 items-center justify-center rounded-sm border-2 border-ink bg-sheet disabled:border-ink/20 disabled:text-ink/30"
+                  >
+                    <ChevronLeft size={16} aria-hidden />
+                  </button>
+                  <span className="tabular text-[12px] font-semibold text-muted">
+                    {pageOf(col.key).page + 1}/{pageOf(col.key).pages}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`${col.title}: halaman berikutnya`}
+                    disabled={pageOf(col.key).page >= pageOf(col.key).pages - 1}
+                    onClick={() => setColPage((p) => ({ ...p, [col.key]: pageOf(col.key).page + 1 }))}
+                    className="flex size-8 items-center justify-center rounded-sm border-2 border-ink bg-sheet disabled:border-ink/20 disabled:text-ink/30"
+                  >
+                    <ChevronRight size={16} aria-hidden />
+                  </button>
+                </div>
+              ) : null}
             </div>
           </section>
         ))}
       </div>
 
       {!compact && done.length > 0 ? (
-        <details className="card p-0">
-          <summary className="flex cursor-pointer items-center justify-between px-5 py-3.5 font-semibold">
-            <span>Sudah keluar dari papan · {slot.name}</span>
+        <details className="panel p-0 max-md:order-4">
+          <summary className="flex min-h-12 cursor-pointer items-center justify-between px-5 py-3.5 font-semibold max-md:px-4">
+            <span>Sudah keluar dari papan untuk {slot.name}</span>
             <span className="tabular font-mono text-[13px] text-muted">{done.length}</span>
           </summary>
-          <ul className="border-t-2 border-ink">
+          <ul className="border-t border-ink/15">
             {done.map((o) => (
-              <li key={o.id} className="flex items-center gap-4 border-b border-ink/10 px-5 py-2.5 text-[14px] last:border-0">
-                <span className="w-14 font-mono font-medium">{o.pickupCode}</span>
-                <span className="flex-1 truncate">
-                  {o.buyerName} · {o.items.map((i) => `${i.qty}× ${i.name}`).join(", ")}
+              <li key={o.id} className="flex items-center gap-4 border-b border-ink/10 px-5 py-2.5 text-[14px] last:border-0 max-md:gap-3 max-md:px-4">
+                <span className="w-14 shrink-0 font-mono font-medium">{o.pickupCode}</span>
+                <span className="min-w-0 flex-1 truncate">
+                  {o.buyerName}: {o.items.map((i) => `${i.qty}× ${i.name}`).join(", ")}
                 </span>
                 <StatusTag status={o.status} />
               </li>
@@ -352,17 +412,18 @@ function OrderCard({
     <article
       onClick={onSelect}
       className={cx(
-        "card relative bg-sheet",
-        compact ? "p-2.5" : "p-4",
+        "slip relative",
+        compact ? "p-2.5" : "p-4 pt-5",
         fresh && "arrive",
         selected && !compact && "outline-3 outline-offset-2 outline-sky",
       )}
     >
+      {!compact ? <span aria-hidden className="absolute inset-x-3 top-[7px] border-t-2 border-dotted border-ink/25" /> : null}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className={cx("font-mono font-medium leading-none tracking-wider", compact ? "text-[17px]" : "text-[24px]")}>{o.pickupCode}</p>
+          <p className={cx("signage leading-none tracking-[0.06em]", compact ? "text-[19px]" : "text-[30px]")}>{o.pickupCode}</p>
           <p className={cx("mt-1.5 truncate font-semibold", compact ? "text-[12.5px]" : "text-[14.5px]")}>
-            {o.buyerName} <span className="font-normal text-muted">· {o.buyerClass}</span>
+            {o.buyerName} <span className="font-normal text-muted">{o.buyerClass}</span>
           </p>
         </div>
         <span className={cx("tabular shrink-0 font-mono text-muted", compact ? "text-[11px]" : "text-[12px]")}>{wibTime(o.createdAt)}</span>
@@ -413,7 +474,7 @@ function OrderCard({
               }}
             >
               {action === "hand_to_buyer" ? <CircleCheck size={17} aria-hidden /> : null}
-              {action === "hand_to_buyer" ? (compact ? "Serahkan" : `Serahkan · ${o.pickupCode}`) : ORDER_RULES[action].label}
+              {action === "hand_to_buyer" ? (compact ? "Serahkan" : `Serahkan ${o.pickupCode}`) : ORDER_RULES[action].label}
             </Button>
           ) : null}
         </div>
@@ -444,13 +505,13 @@ function RejectDialog({ order, onClose, onConfirm }: { order: OrderView; onClose
           if (reason.trim()) onConfirm(reason.trim());
         }}
       >
-        <p className="eyebrow">Tolak pesanan {order.pickupCode}</p>
+        <p className="text-[13.5px] font-semibold text-brick">Tolak pesanan {order.pickupCode}</p>
         <h2 id="reject-title" className="mt-2 text-[24px] font-extrabold leading-8">
           {formatCoins(order.subtotalCoins + order.deliveryFeeCoins)} kembali ke {order.buyerName.split(" ")[0]}
         </h2>
         <p className="mt-1.5 text-muted">Koin yang ditahan langsung dikembalikan utuh. Alasanmu tampil di ponsel pembeli.</p>
         <fieldset className="mt-5 space-y-2">
-          <legend className="label-mono mb-2">Alasan</legend>
+          <legend className="mb-2 text-[13.5px] font-semibold">Alasan</legend>
           {REJECT_REASONS.map((r) => (
             <label key={r} className="flex cursor-pointer items-center gap-2.5 rounded-sm border-2 border-ink/20 px-3 py-2 has-checked:border-ink has-checked:bg-sun-soft">
               <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} className="accent-chili" />
@@ -480,9 +541,9 @@ function BoardSkeleton({ compact }: { compact: boolean }) {
   return (
     <div className="space-y-5" aria-busy="true" aria-label="Memuat papan pesanan">
       <Skeleton className={cx("w-full rounded-md", compact ? "h-28" : "h-40")} />
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-4 max-md:grid-cols-1">
         {[3, 2, 1].map((n, c) => (
-          <div key={c} className="space-y-3">
+          <div key={c} className={cx("space-y-3", c > 0 && "max-md:hidden")}>
             <Skeleton className="h-10 w-full" />
             {Array.from({ length: n }, (_, i) => (
               <Skeleton key={i} className={cx("w-full rounded-md", compact ? "h-24" : "h-40")} />

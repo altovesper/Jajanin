@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="22" viewBox="0 0 48 22">
+  <!-- One repeat of the canopy valance: a chili and a cream stripe, each ending in a scallop. -->
+  <path d="M0 0h24v10a12 10 0 0 1-24 0z" fill="#E4572E"/>
+  <path d="M24 0h24v10a12 10 0 0 1-24 0z" fill="#FFFDF8"/>
+  <path d="M0 10a12 10 0 0 0 24 0a12 10 0 0 0 24 0" fill="none" stroke="#141F38" stroke-width="2"/>
+  <path d="M0 0h48v3H0z" fill="#141F38" fill-opacity=".35"/>
+</svg>

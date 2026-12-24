@@ -76,7 +76,7 @@ export interface SlotLoad {
   left: number;
   ratio: number;
   level: LoadLevel;
-  /** "7 tersisa", "Hampir penuh · 3 tersisa", "Penuh" */
+  /** "7 tersisa", "Hampir penuh, 3 tersisa", "Penuh" */
   label: string;
 }
 
@@ -85,6 +85,6 @@ export function slotLoad(active: number, max: number): SlotLoad {
   const left = Math.max(0, max - active);
   const ratio = max === 0 ? 1 : Math.min(1, active / max);
   const level: LoadLevel = left === 0 ? "full" : ratio >= 0.8 ? "busy" : "free";
-  const label = level === "full" ? "Penuh" : level === "busy" ? `Hampir penuh · ${left} tersisa` : `${left} tersisa`;
+  const label = level === "full" ? "Penuh" : level === "busy" ? `Hampir penuh, ${left} tersisa` : `${left} tersisa`;
   return { active, max, left, ratio, level, label };
 }

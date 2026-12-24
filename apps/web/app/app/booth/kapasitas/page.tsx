@@ -24,11 +24,10 @@ export default function CapacityPage() {
   return (
     <>
       <PageHead
-        eyebrow={`Konsol booth · ${booth.name}`}
         title="Kapasitas slot"
         note="Berapa pesanan yang sanggup disiapkan dapurmu per istirahat. Saat penuh, pembeli diarahkan ke slot lain, bukan ke antrean."
       />
-      <div className="max-w-[1100px] px-10 pb-16 max-[1100px]:px-6">
+      <div className="max-w-[1100px] px-10 pb-16 pt-7 max-[1100px]:px-6 max-md:px-4 max-md:pt-5">
         {message ? (
           <p role="status" className={cx("mb-5 rounded-md border-2 px-4 py-3", message.ok ? "border-leaf bg-leaf-soft" : "border-brick bg-brick-soft")}>
             {message.text}
@@ -51,12 +50,12 @@ export default function CapacityPage() {
               const changed = value !== row.max;
               const tooLow = value < row.active;
               return (
-                <section key={slot.id} className="card p-6">
+                <section key={slot.id} className="panel p-6">
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <h2 className="text-[24px] font-extrabold">{slot.name}</h2>
                       <p className="text-muted">
-                        {formatTime(slot.startsAt)}–{formatTime(slot.endsAt)} · pesan ditutup {formatTime(state.cutoffAt)}
+                        {formatTime(slot.startsAt)}–{formatTime(slot.endsAt)}, pesan ditutup {formatTime(state.cutoffAt)}
                       </p>
                     </div>
                     <p className={cx("text-right font-bold", load.level === "full" ? "text-brick" : load.level === "busy" ? "text-chili-deep" : "text-leaf-deep")}>
@@ -64,7 +63,7 @@ export default function CapacityPage() {
                     </p>
                   </div>
                   <div className="mt-6 flex items-center gap-3">
-                    <Button aria-label="Kurangi kapasitas" size="lg" className="w-12 px-0" onClick={() => setDraft({ ...draft, [slot.id]: Math.max(0, value - 1) })}>
+                    <Button aria-label="Kurangi kapasitas" size="lg" className="w-12 !px-0" onClick={() => setDraft({ ...draft, [slot.id]: Math.max(0, value - 1) })}>
                       <Minus size={18} />
                     </Button>
                     <label className="flex-1 text-center">
@@ -77,7 +76,7 @@ export default function CapacityPage() {
                       />
                       <span className="text-[13px] text-muted">pesanan per slot</span>
                     </label>
-                    <Button aria-label="Tambah kapasitas" size="lg" className="w-12 px-0" onClick={() => setDraft({ ...draft, [slot.id]: Math.min(99, value + 1) })}>
+                    <Button aria-label="Tambah kapasitas" size="lg" className="w-12 !px-0" onClick={() => setDraft({ ...draft, [slot.id]: Math.min(99, value + 1) })}>
                       <Plus size={18} />
                     </Button>
                   </div>

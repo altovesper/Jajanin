@@ -1,11 +1,13 @@
 @import "tailwindcss";
 
 /*
-  Jajanin: cheerful and hungry, but tidy. The SCRIPTA family style at full
-  volume: 2 px ink rules, hard offset shadows, mono eyebrows, a dotted
-  cream page. Chili is the one action colour; sun marks the slot that is
-  open now; sky marks drink booths. Values match docs/FONDASI.md and
-  apps/mobile/global.css; change them in both places.
+  Jajanin: a school canteen a few minutes before the bell. An ink canopy
+  with food doodles runs across the top of every screen and ends in a
+  striped valance; content sits on the pale tiled wall behind the booths.
+  Ink frames and hard shadows are kept for physical things only: order
+  slips, stickers, buttons and kiosks. Chili is the one action colour; sun
+  marks the slot that is open now; sky marks drink booths. Values match
+  docs/FONDASI.md and apps/mobile/global.css; change them in both places.
 */
 @theme {
   --font-display: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, sans-serif;
@@ -20,6 +22,8 @@
   --color-paper-deep: #ece3d1;
   --color-sheet: #fffdf8;
   --color-line: #d9cfbb;
+  --color-tile: #e3ece7;
+  --color-tile-deep: #cfdcd5;
 
   --color-chili: #e4572e;
   --color-chili-deep: #b83d19;
@@ -42,17 +46,19 @@
   --shadow-hard-sm: 2px 2px 0 #141f38;
   --shadow-hard: 4px 4px 0 #141f38;
   --shadow-hard-lg: 7px 7px 0 #141f38;
+  --shadow-soft: 0 1px 0 #141f381a, 0 10px 24px -18px #141f3866;
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
   html {
-    background-color: var(--color-paper);
-    /* Doodles on top of the family dot grid; both stay faint behind cards. */
-    background-image: url("/pattern.svg"), radial-gradient(#1f386421 1px, transparent 1px);
-    background-size: 420px 420px, 22px 22px;
-    background-attachment: fixed, fixed;
+    /* The tiled canteen wall: square tiles with white grout. */
+    background-color: var(--color-tile);
+    background-image:
+      linear-gradient(#ffffff8c 1.5px, transparent 1.5px),
+      linear-gradient(90deg, #ffffff8c 1.5px, transparent 1.5px);
+    background-size: 36px 36px;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 15px;
@@ -86,24 +92,20 @@
   font-feature-settings: "tnum" 1;
 }
 
-/* Mono label, the family eyebrow. */
+/* A short lead-in line in sentence case, only where it names something useful. */
 @utility eyebrow {
   display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  line-height: 16px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 13.5px;
+  line-height: 20px;
+  font-weight: 650;
   color: var(--color-chili-deep);
 }
 
+/* Small field and column label, sentence case. */
 @utility label-mono {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12.5px;
+  line-height: 18px;
+  font-weight: 600;
   color: var(--color-muted);
 }
 
@@ -115,6 +117,104 @@
   box-shadow: var(--shadow-hard);
 }
 
+/* A soft data panel on the tile wall: no ink frame, it is not an object. */
+@utility panel {
+  background: var(--color-sheet);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+}
+
+/* The canteen canopy: ink with the food doodles drawn faintly in cream. */
+@utility canopy {
+  background-color: var(--color-ink);
+  background-image: url("/pattern-canopy.svg");
+  background-size: 420px 420px;
+  color: var(--color-sheet);
+}
+
+/* Striped scalloped valance hanging off the canopy. */
+@utility valance {
+  height: 22px;
+  background: url("/valance.svg") repeat-x 0 0 / 48px 22px;
+}
+
+/* Sign-painter lettering: Bricolage squeezed to its narrowest width. */
+@utility signage {
+  font-family: var(--font-display);
+  font-stretch: 75%;
+  font-variation-settings: "wdth" 75;
+  font-weight: 800;
+  letter-spacing: 0.005em;
+}
+
+/* A torn-top order slip: ink edge and hard shadow, like paper on a spike. */
+@utility slip {
+  background: var(--color-sheet);
+  border: 2px solid var(--color-ink);
+  border-radius: 2px 2px var(--radius-md) var(--radius-md);
+  box-shadow: var(--shadow-hard);
+}
+
+/* Page width: fills a laptop or desktop screen, capped only on very wide
+   monitors, with side gutters that grow with the viewport. */
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1680px;
+  padding-inline: clamp(20px, 5vw, 96px);
+}
+
+/* Horizontal scrollers fade out at the edges instead of being cut. */
+@utility fade-x {
+  mask-image: linear-gradient(to right, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%);
+}
+
+/* The one load moment on the landing: signboards drop onto their strings
+   one after another, and the order ticket is pinned beside the clock. */
+@keyframes hang-in {
+  0% { transform: translateY(-18px) rotate(-7deg); opacity: 0; }
+  55% { transform: translateY(2px) rotate(2.5deg); opacity: 1; }
+  80% { transform: translateY(0) rotate(-1deg); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes pin-in {
+  0% { transform: translateY(-16px) rotate(6deg); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+@utility hang-in {
+  display: block;
+  transform-origin: 50% 0;
+  animation: hang-in 620ms cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@utility pin-in {
+  animation: pin-in 420ms cubic-bezier(0.2, 1.2, 0.4, 1) 700ms both;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+/* Signboards swing from their strings when pointed at. */
+@keyframes sway {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(-2.2deg); }
+  65% { transform: rotate(1.4deg); }
+}
+@utility sway {
+  transform-origin: 50% 0;
+  .group:hover &, .group:focus-visible & {
+    animation: sway 900ms ease-in-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .group:hover &, .group:focus-visible & { animation: none; }
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Square data tag, 4 px corners, no dot. For statuses in lists. */
 @utility tag {
   display: inline-flex;
@@ -123,12 +223,9 @@
   border: 1.5px solid currentColor;
   border-radius: var(--radius-sm);
   padding: 0 6px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 18px;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-weight: 650;
   white-space: nowrap;
 }
 
@@ -145,6 +242,9 @@
     background-color 120ms,
     transform 80ms var(--ease-out),
     box-shadow 80ms var(--ease-out);
+  & > svg {
+    flex-shrink: 0;
+  }
   &:active:not(:disabled):not([aria-disabled="true"]) {
     transform: translate(2px, 2px);
     box-shadow: none;

@@ -39,11 +39,10 @@ export default function DriverApprovalPage() {
   return (
     <>
       <PageHead
-        eyebrow="Admin sekolah · Pak Dimas Prasetyo"
         title="Driver baru"
         note="Siswa mendaftar jadi driver dari ponsel. Admin menyetujui karena driver membawa makanan orang lain dan menerima ongkir."
       />
-      <div className="px-10 pb-16 max-[1100px]:px-6">
+      <div className="px-10 pb-16 pt-7 max-[1100px]:px-6 max-md:px-4 max-md:pt-5">
         {flash ? (
           <p role="status" className="mb-5 rounded-md border-2 border-leaf bg-leaf-soft px-4 py-3">
             {flash}
@@ -63,12 +62,12 @@ export default function DriverApprovalPage() {
             ) : (
               <div className="grid grid-cols-2 gap-5 max-[1180px]:grid-cols-1">
                 {submitted.map((a) => (
-                  <article key={a.id} className="card flex flex-col p-6">
+                  <article key={a.id} className="panel flex flex-col p-6">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <h2 className="text-[22px] font-extrabold">{a.userName}</h2>
                         <p className="text-muted">
-                          {a.userClass} · mendaftar {formatDate(wibDate(a.createdAt))}
+                          {a.userClass}, mendaftar {formatDate(wibDate(a.createdAt))}
                         </p>
                       </div>
                       <span className="tag text-chili-deep">{DRIVER_APPLICATION_LABEL[a.status]}</span>
@@ -114,7 +113,7 @@ export default function DriverApprovalPage() {
             )}
 
             <div className="grid grid-cols-2 items-stretch gap-5 max-[1180px]:grid-cols-1">
-              <section className="card flex flex-col p-0">
+              <section className="panel flex flex-col p-0">
                 <h2 className="flex h-[52px] items-center justify-between border-b-2 border-ink px-5 font-display text-[18px] font-extrabold">
                   Driver aktif <span className="tabular font-mono text-[13px] font-medium">{query.data.drivers.length}</span>
                 </h2>
@@ -132,7 +131,7 @@ export default function DriverApprovalPage() {
                 </ul>
                 <Pager paged={drivers} label="driver aktif" className="mt-auto" />
               </section>
-              <section className="card flex flex-col p-0">
+              <section className="panel flex flex-col p-0">
                 <h2 className="flex h-[52px] items-center justify-between border-b-2 border-ink px-5 font-display text-[18px] font-extrabold">
                   Riwayat keputusan <span className="tabular font-mono text-[13px] font-medium">{done.length}</span>
                 </h2>
@@ -146,7 +145,7 @@ export default function DriverApprovalPage() {
                           <span className="block truncate font-semibold">{a.userName}</span>
                           <span className="block truncate text-[13px] text-muted" title={a.rejectReason ?? undefined}>
                             {a.userClass}
-                            {a.rejectReason ? ` · ${a.rejectReason}` : ""}
+                            {a.rejectReason ? `, ${a.rejectReason}` : ""}
                           </span>
                         </span>
                         <span className={cx("text-[13px] font-semibold", a.status === "approved" ? "text-leaf-deep" : "text-brick")}>{DRIVER_APPLICATION_LABEL[a.status]}</span>

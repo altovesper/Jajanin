@@ -6,7 +6,7 @@ import { Check, ImageOff, Inbox, QrCode, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pager, usePaged } from "@/components/pager";
 import { PageHead } from "@/components/shell";
-import { Button, EmptyState, ErrorState, Kbd, Skeleton, cx } from "@/components/ui";
+import { Button, DARK_KBD, EmptyState, ErrorState, Kbd, Skeleton, cx } from "@/components/ui";
 import { DEMO_DAY, demoAt, wibDate, wibTime } from "@/lib/clock";
 import { useMutation, usePersonaSession, useQuery } from "@/lib/data";
 
@@ -24,6 +24,7 @@ export default function TopupPage() {
     return { pending, recent, cash: balances.find((b) => b.ownerType === "school_cash")?.balanceCoins ?? 0 };
   });
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [sheet, setSheet] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState(REJECT_REASONS[0]!);
   const [flash, setFlash] = useState<{ ok: boolean; text: string } | null>(null);
@@ -83,22 +84,21 @@ export default function TopupPage() {
   return (
     <>
       <PageHead
-        eyebrow="Admin sekolah · Pak Dimas Prasetyo"
         title="Isi ulang koin"
         note={
           query.data
             ? pending.length === 0
               ? "Semua isi ulang sudah divalidasi."
-              : `${pending.length} menunggu validasi · ${formatCoins(pendingCoins)} (${formatRupiah(pendingCoins * COIN_VALUE_IDR)}). Cocokkan bukti dengan mutasi QRIS sekolah.`
+              : `${pending.length} menunggu validasi, ${formatCoins(pendingCoins)} (${formatRupiah(pendingCoins * COIN_VALUE_IDR)}). Cocokkan bukti dengan mutasi QRIS sekolah.`
             : "Memuat antrean…"
         }
         actions={
-          <p className="hidden text-[12.5px] text-muted min-[1240px]:block">
-            <Kbd>A</Kbd> setujui · <Kbd>R</Kbd> tolak · <Kbd>J</Kbd> <Kbd>K</Kbd> pindah
+          <p className="hidden text-[12.5px] text-sheet/60 min-[1240px]:block">
+            <Kbd className={DARK_KBD}>A</Kbd> setujui, <Kbd className={DARK_KBD}>R</Kbd> tolak, <Kbd className={DARK_KBD}>J</Kbd> <Kbd className={DARK_KBD}>K</Kbd> pindah
           </p>
         }
       />
-      <div className="px-10 pb-16 max-[1100px]:px-6">
+      <div className="px-10 pb-16 pt-7 max-[1100px]:px-6 max-md:px-4 max-md:pt-5">
         {flash ? (
           <p role="status" className={cx("mb-5 flex items-start justify-between gap-3 rounded-md border-2 px-4 py-3", flash.ok ? "border-leaf bg-leaf-soft" : "border-brick bg-brick-soft")}>
             {flash.text}
@@ -108,15 +108,15 @@ export default function TopupPage() {
           </p>
         ) : null}
         {query.status === "loading" ? (
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-5">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-5 max-md:grid-cols-1">
             <Skeleton className="h-[480px] rounded-md" />
-            <Skeleton className="h-[480px] rounded-md" />
+            <Skeleton className="h-[480px] rounded-md max-md:hidden" />
           </div>
         ) : query.status === "error" ? (
           <ErrorState title="Antrean isi ulang tidak bisa dimuat" error={query.error} onRetry={query.reload} />
         ) : (
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-stretch gap-5 max-[1180px]:grid-cols-1">
-            <section className="card flex flex-col overflow-hidden p-0" aria-label="Antrean validasi">
+            <section className="panel flex flex-col overflow-hidden p-0" aria-label="Antrean validasi">
               <header className="flex items-center justify-between border-b-2 border-ink bg-sun px-5 py-3">
                 <h2 className="font-display text-[18px] font-extrabold">Menunggu validasi</h2>
                 <span className="tabular font-mono text-[13px]">{pending.length}</span>
@@ -134,17 +134,18 @@ export default function TopupPage() {
                         onClick={() => {
                           setSelectedId(t.id);
                           setRejecting(false);
+                          setSheet(true);
                         }}
                         aria-current={selected?.id === t.id}
                         className={cx(
-                          "flex h-[66px] w-full items-center gap-4 border-b border-ink/10 px-5 text-left",
+                          "flex h-[72px] w-full items-center gap-4 border-b border-ink/10 px-5 text-left max-md:gap-3 max-md:px-4",
                           selected?.id === t.id ? "bg-sun-soft" : "hover:bg-paper/70",
                         )}
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-semibold">{t.userName}</span>
-                          <span className="block text-[13px] text-muted">
-                            {t.userClass} · <span className="font-mono">{t.referenceCode}</span> · {wibTime(t.paidAt ?? t.createdAt)}
+                          <span className="block truncate text-[13px] text-muted">
+                            {t.userClass}, <span className="font-mono">{t.referenceCode}</span>, {wibTime(t.paidAt ?? t.createdAt)}
                           </span>
                         </span>
                         {!t.hasProof ? <span className="tag text-brick">Tanpa bukti</span> : null}
@@ -158,13 +159,29 @@ export default function TopupPage() {
             </section>
 
             {selected ? (
-              <section className="card p-6" aria-label={`Bukti isi ulang ${selected.referenceCode}`}>
+              <>
+              {sheet ? <button type="button" aria-label="Tutup bukti" onClick={() => setSheet(false)} className="fixed inset-0 z-40 bg-ink/50 md:hidden" /> : null}
+              <section
+                className={cx(
+                  "panel p-6",
+                  sheet
+                    ? "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-50 max-md:max-h-[90dvh] max-md:overflow-y-auto max-md:rounded-b-none max-md:rounded-t-[10px] max-md:p-4 max-md:pb-[calc(16px+env(safe-area-inset-bottom))]"
+                    : "max-md:hidden",
+                )}
+                aria-label={`Bukti isi ulang ${selected.referenceCode}`}
+              >
+                <div className="mb-3 flex items-center justify-between md:hidden">
+                  <span className="text-[13.5px] font-semibold text-muted">Bukti isi ulang</span>
+                  <button type="button" onClick={() => setSheet(false)} className="h-11 px-2 font-semibold text-chili-deep">
+                    Tutup
+                  </button>
+                </div>
                 <p className="eyebrow">{selected.referenceCode}</p>
                 <h2 className="mt-1.5 text-[26px] font-extrabold leading-8">
                   {formatCoins(selected.amountCoins)} untuk {selected.userName}
                 </h2>
                 <p className="mt-1 text-muted">
-                  {selected.userClass} · dibayar {formatDate(wibDate(selected.paidAt ?? selected.createdAt))} {wibTime(selected.paidAt ?? selected.createdAt)} ·{" "}
+                  {selected.userClass}, dibayar {formatDate(wibDate(selected.paidAt ?? selected.createdAt))} {wibTime(selected.paidAt ?? selected.createdAt)},{" "}
                   {formatRupiah(selected.amountCoins * COIN_VALUE_IDR)}
                 </p>
                 <ProofReceipt topup={selected} />
@@ -202,17 +219,32 @@ export default function TopupPage() {
                   </div>
                 )}
               </section>
+              </>
             ) : (
-              <section className="card p-6">
+              <section className="panel p-6">
                 <p className="label-mono">Kas QRIS sekolah</p>
                 <p className="mt-2 font-display text-[36px] font-extrabold tabular">{formatCoins(-query.data.cash)}</p>
                 <p className="text-muted">sudah diterima lewat QRIS dan beredar sebagai koin.</p>
               </section>
             )}
 
-            <section className="card col-span-full p-0">
-              <h2 className="border-b-2 border-ink px-5 py-3 font-display text-[18px] font-extrabold">Baru diproses</h2>
-              <table className="w-full text-left text-[14px]">
+            <section className="panel col-span-full p-0">
+              <h2 className="border-b border-ink/15 px-5 py-3 font-display text-[18px] font-extrabold max-md:px-4">Baru diproses</h2>
+              <ul className="divide-y divide-ink/10 md:hidden">
+                {recent.rows.map((t) => (
+                  <li key={t.id} className="flex h-[68px] items-center gap-3 px-4 text-[14px]">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{t.userName}</span>
+                      <span className="block truncate text-[13px] text-muted">
+                        <span className={t.status === "approved" ? "text-leaf-deep" : "text-brick"}>{TOPUP_STATUS_LABEL[t.status]}</span>
+                        {t.reviewedAt ? `, ${wibTime(t.reviewedAt)}` : ""}, <span className="font-mono">{t.referenceCode}</span>
+                      </span>
+                    </span>
+                    <span className="tabular font-semibold">{formatCoins(t.amountCoins)}</span>
+                  </li>
+                ))}
+              </ul>
+              <table className="w-full text-left text-[14px] max-md:hidden">
                 <thead>
                   <tr className="border-b border-ink/15">
                     <th className="label-mono px-5 py-2 font-normal">Referensi</th>
@@ -227,14 +259,14 @@ export default function TopupPage() {
                     <tr key={t.id} className="border-b border-ink/10 last:border-0">
                       <td className="h-[46px] px-5 font-mono">{t.referenceCode}</td>
                       <td className="px-3 py-2.5">
-                        {t.userName} <span className="text-muted">· {t.userClass}</span>
+                        {t.userName} <span className="text-muted">{t.userClass}</span>
                       </td>
                       <td className="tabular px-3 py-2.5 text-muted">
                         {t.reviewedAt ? `${wibDate(t.reviewedAt) === DEMO_DAY ? "Hari ini" : formatDate(wibDate(t.reviewedAt))} ${wibTime(t.reviewedAt)}` : "–"}
                       </td>
                       <td className="px-3 py-2.5">
                         <span className={cx("font-semibold", t.status === "approved" ? "text-leaf-deep" : "text-brick")}>{TOPUP_STATUS_LABEL[t.status]}</span>
-                        {t.rejectReason ? <span className="text-muted"> · {t.rejectReason}</span> : null}
+                        {t.rejectReason ? <span className="text-muted">, {t.rejectReason}</span> : null}
                       </td>
                       <td className="tabular px-5 py-2.5 text-right font-semibold">{formatCoins(t.amountCoins)}</td>
                     </tr>
@@ -261,13 +293,13 @@ function ProofReceipt({ topup }: { topup: TopupView }) {
     );
   }
   return (
-    <figure className="mt-5 grid grid-cols-[120px_minmax(0,1fr)] gap-5 rounded-md border-2 border-ink bg-paper/70 p-4">
+    <figure className="mt-5 grid grid-cols-[120px_minmax(0,1fr)] gap-5 rounded-md border-2 border-ink bg-paper/70 p-4 max-md:grid-cols-[76px_minmax(0,1fr)] max-md:gap-3 max-md:p-3">
       <div className="flex aspect-square items-center justify-center rounded-sm border-2 border-ink bg-sheet">
-        <QrCode aria-hidden size={72} strokeWidth={1.4} />
+        <QrCode aria-hidden className="size-[72px] max-md:size-12" strokeWidth={1.4} />
       </div>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] content-start gap-x-4 gap-y-1 text-[13.5px]">
         <dt className="text-muted">Penerima</dt>
-        <dd className="truncate font-semibold">Kantin SMA Contoh Nusantara</dd>
+        <dd className="truncate font-semibold">Kantin SMA Negeri 12 Nusantara</dd>
         <dt className="text-muted">Nominal</dt>
         <dd className="tabular font-semibold">{formatRupiah(topup.amountCoins * COIN_VALUE_IDR)}</dd>
         <dt className="text-muted">Catatan</dt>

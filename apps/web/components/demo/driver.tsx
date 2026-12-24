@@ -53,7 +53,7 @@ export function DriverPane({ session }: { session: Session }) {
       <header className="border-b-2 border-ink bg-sheet px-4 pb-3 pt-2">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-[12px] text-muted">Mode driver · Raka</p>
+            <p className="text-[12px] text-muted">Mode driver, Raka</p>
             <p className="font-display text-[17px] font-extrabold leading-5">Tugas antar</p>
           </div>
           <button
@@ -93,7 +93,7 @@ export function DriverPane({ session }: { session: Session }) {
               {boothOf(o).name} → {point(o)}
             </p>
             <p className="text-[12px] text-muted">
-              Untuk {o.buyerName} · {o.items.map((i) => `${i.qty}× ${i.name}`).join(", ")}
+              Untuk {o.buyerName}: {o.items.map((i) => `${i.qty}× ${i.name}`).join(", ")}
             </p>
             {o.status === "awaiting_driver" ? (
               <Button size="sm" variant="primary" className="mt-2.5 w-full" onClick={() => void act(() => mutate(session, (tx, s) => applyOrderAction(tx, s, o.id, "driver_pickup", { at: demoAt() })), o.id, "picked_up")}>
@@ -137,7 +137,7 @@ export function DriverPane({ session }: { session: Session }) {
           </article>
         ))}
 
-        <p className="label-mono px-1">Tugas tersedia · {available.length}</p>
+        <p className="label-mono px-1">Tugas tersedia ({available.length})</p>
         {available.length === 0 ? (
           <p className="rounded-sm border-2 border-dashed border-ink/20 px-3 py-5 text-center text-[12px] text-muted">
             Belum ada pesanan antar yang siap. Tugas muncul begitu booth menandai siap.
