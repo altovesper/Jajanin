@@ -309,3 +309,16 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Page loader: the hero's break clock, hand sweeping while the break slot
+   fills, shown between pages. */
+.pl { position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center; gap: 18px; background: var(--pl-bg); color: var(--pl-ink); font-size: 0.9375rem; line-height: 1.4; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .22s ease, visibility 0s linear .22s; }
+.pl.is-on, .pl-on .pl { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .18s ease; }
+.pl.is-on { transition-delay: .08s; }
+.pl svg { display: block; overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .pl, .pl * { animation: none !important; transition: none !important; } }
+.pl { --pl-bg: #141f38; --pl-ink: #f6f0e4; font-family: var(--font-sans); font-weight: 600; }
+.pl-slot { stroke-dasharray: 0 100; animation: pl-slot 1.8s cubic-bezier(.5, 0, .3, 1) infinite; }
+.pl-hand { transform-origin: 50px 50px; animation: pl-hand 1.8s linear infinite; }
+@keyframes pl-slot { 0% { stroke-dasharray: 0 100; } 60%, 85% { stroke-dasharray: 34 100; } 100% { stroke-dasharray: 34 100; stroke-dashoffset: -100; } }
+@keyframes pl-hand { to { transform: rotate(360deg); } }
