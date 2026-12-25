@@ -15,6 +15,7 @@ export default function Landing() {
     <div className="overflow-x-clip">
       <Nav />
       <Hero d={d} />
+      <Problem />
       <Features d={d} />
       <Proof d={d} />
       <Surfaces />
@@ -38,7 +39,8 @@ function Nav() {
         </Link>
         <nav className="flex items-center gap-1 text-[14px] font-semibold max-[900px]:hidden" aria-label="Bagian halaman">
           {[
-            ["#fitur", "Fitur"],
+            ["#masalah", "Masalah"],
+            ["#fitur", "Solusi"],
             ["#bukti", "Bukti"],
             ["#cara-kerja", "Cara kerja"],
             ["/app/panduan", "Panduan"],
@@ -128,6 +130,68 @@ function SectionHead({ title, body }: { title: string; body?: string }) {
       <h2 className="text-[44px] font-extrabold leading-[1.08] tracking-[-0.015em] max-[640px]:text-[30px]">{title}</h2>
       {body ? <p className="mt-4 text-[17px] leading-7 text-ink-soft max-[640px]:text-[16px]">{body}</p> : null}
     </div>
+  );
+}
+
+// Three classes of 36, one lunch box per student. Chili: served in a 15-minute
+// break even at the slow rate (60 s each, two counters). Sun: served only at
+// the fast rate (40 s). Outline: still in line when the bell rings.
+function BreakQueue() {
+  const classes = ["X-1", "X-2", "X-3"];
+  return (
+    <div className="space-y-4">
+      {classes.map((name, c) => (
+        <div key={name} className="flex items-center gap-4">
+          <span className="w-10 shrink-0 font-mono text-[12px] text-muted">{name}</span>
+          <svg viewBox="0 0 432 24" className="h-auto w-full" aria-hidden>
+            {Array.from({ length: 36 }, (_, i) => {
+              const n = c * 36 + i;
+              const fill = n < 30 ? "#e4572e" : n < 45 ? "#ffc000" : "#fffdf8";
+              return <rect key={i} x={i * 12 + 1} y="3" width="9" height="18" rx="1.5" fill={fill} stroke="#141f38" strokeWidth="1.5" />;
+            })}
+          </svg>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Problem() {
+  return (
+    <section id="masalah" className="scroll-mt-20 border-b-2 border-ink bg-paper-deep py-24 max-[640px]:py-16">
+      <Container>
+        <SectionHead
+          title="Bel berbunyi, antrean belum habis"
+          body="Istirahat pertama biasanya 15 menit, dan hampir semua siswa berjalan ke kantin pada menit yang sama."
+        />
+        <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start">
+          <figure className="rounded-md border-2 border-ink bg-sheet p-6 shadow-hard max-[640px]:p-4">
+            <BreakQueue />
+            <figcaption className="mt-6 grid gap-2 text-[13.5px] leading-5 text-ink-soft sm:grid-cols-3">
+              <span className="flex items-center gap-2"><i className="inline-block size-3 border-[1.5px] border-ink bg-chili" />Terlayani, 60 detik per siswa</span>
+              <span className="flex items-center gap-2"><i className="inline-block size-3 border-[1.5px] border-ink bg-sun" />Terlayani bila 40 detik</span>
+              <span className="flex items-center gap-2"><i className="inline-block size-3 border-[1.5px] border-ink bg-sheet" />Masih antre saat bel</span>
+            </figcaption>
+          </figure>
+          <div>
+            <p className="font-display text-[clamp(28px,2.6vw,40px)] font-extrabold leading-[1.1]">
+              Dua petugas hanya sempat melayani 30 sampai 45 siswa. Itu kira-kira satu kelas.
+            </p>
+            <p className="mt-4 text-[15px] leading-6 text-ink-soft">
+              Pengamatan di satu kantin sekolah mencatat istirahat 15 menit, dua petugas, dan 40 sampai 60 detik untuk melayani satu siswa.
+              Hitungan di atas memakai angka itu: 900 detik dibagi waktu layanan, dikali dua petugas. Satu kelas SMA berisi paling banyak 36
+              siswa.
+            </p>
+            <p className="mt-3 text-[13px] leading-5 text-muted">
+              <a className="underline underline-offset-2 hover:text-ink" href="https://jurnal.mifandimandiri.com/index.php/jannah/article/download/232/183/2546" target="_blank" rel="noopener noreferrer">
+                Jurnal Jannah, Juli 2025
+              </a>
+              ; batas 36 siswa dari Permendikbud 22/2016 tentang Standar Proses. Ini satu sekolah, bukan angka nasional.
+            </p>
+          </div>
+        </div>
+      </Container>
+    </section>
   );
 }
 
